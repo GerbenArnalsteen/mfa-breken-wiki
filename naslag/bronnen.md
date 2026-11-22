@@ -31,7 +31,6 @@ parent: "Naslag"
 - SpecterOps — Certified Pre-Owned (ESC-reeks voor AD CS)
 - Kuba Gretzky — Evilginx
 - Expel — analyse en rechtzetting van de PoisonSeed-claim over FIDO2-relaying
-- Tenbeo — leveranciersinformatie (tenbeo.ai), niet onafhankelijk geverifieerd
 
 {: .todo }
 > Bronnen aanvullen met exacte URL's en raadpleegdatum, en met de bronnen van Pad A, C en D.

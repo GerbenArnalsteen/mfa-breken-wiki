@@ -18,7 +18,6 @@ MFA combineert kennis (wachtwoord, PIN), bezit (telefoon, sleutel, certificaat) 
 | Deelbaar geheim | SMS, software-OTP, hardware-OTP | Ja |
 | Goedkeuring | Authenticator-push, passwordless phone sign-in | Ja |
 | Domeingebonden sleutel | WHFB, passkey in Authenticator, hardware dongle | Nee |
-| Biometrisch (werking te bevestigen) | Tenbeo | Onbekend |
 
 ## 6.2 Het scoremodel
 
@@ -177,18 +176,3 @@ De scores gelden voor de standaardconfiguratie zonder de verdedigingen uit hoofd
 **Quantum.** Asymmetrisch: de huidige generatie sleutels verdient het minpunt.
 
 **Score: 8/10 (voorlopig).** Phishing-resistance 4: de referentie voor phishing-resistente MFA. Binding 3: sleutel in een speciale chip, niet exporteerbaar, fysieke aanwezigheid vereist. Tokenrisico 1: de browsersessie na aanmelding is niet gebonden. Quantum 0.
-
-## 6.11 Passkey met Tenbeo
-
-**Werking volgens de leverancier.** Tenbeo gebruikt de hartslag- of ECG-signatuur als biometrische factor, lokaal geverifieerd op een wearable, en positioneert zich op continue authenticatie: doorlopend nagaan dat de aangemelde persoon nog de gebruiker is.
-
-**Kernvraag.** Levert Tenbeo een echte FIDO2-passkey met domain binding, of legt het biometrie bovenop een andere factor? Dat bepaalt de phishing-resistance volledig. Bij een biometrische factor zijn daarnaast de liveness-detectie en het gedrag bij signaalonderbreking de punten om te testen. Continue verificatie is interessant tegen tokendiefstal: een gekaapte sessie zou afgesloten moeten worden wanneer het signaal van de echte gebruiker ontbreekt.
-
-**Aanval en demo — Aan te vullen.**
-
-{: .todo }
-> Het antwoord van Tenbeo op de vraag naar de werking, de testopstelling, de uitgevoerde tests (AiTM, token na aanmelding, signaalonderbreking) en de resultaten. Deze claims komen van de leverancier en zijn niet onafhankelijk geverifieerd.
-
-**Quantum.** Hangt af van de onderliggende cryptografie; vast te stellen zodra de werking bevestigd is.
-
-**Score: nog niet toegekend.** Zonder bevestiging van de werking is geen onderbouwde score mogelijk.

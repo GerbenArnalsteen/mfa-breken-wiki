@@ -27,4 +27,4 @@ Eén pagina per aanval of test, stap voor stap uitvoerbaar. Elk playbook heeft d
 | — | [Sjabloon voor een nieuw playbook]({{ '/playbooks/sjabloon/' | relative_url }}) | | | |
 
 {: .todo }
-> Playbooks voor Pad A (AiTM tegen SMS, software-OTP, hardware-OTP en push) en Pad C (passkey in Authenticator, hardware dongle, Tenbeo) moeten nog toegevoegd worden.
+> Playbooks voor Pad A (AiTM tegen SMS, software-OTP, hardware-OTP en push) en Pad C (passkey in Authenticator, hardware dongle) moeten nog toegevoegd worden.

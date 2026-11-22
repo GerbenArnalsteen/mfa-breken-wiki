@@ -9,7 +9,7 @@ parent: "De vier paden"
 | | |
 |---|---|
 | **Kernvraag** | Houdt de proximity-check stand, of is relaying mogelijk? |
-| **Dekt** | Passkey in Microsoft Authenticator, passkey met hardware dongle, Tenbeo |
+| **Dekt** | Passkey in Microsoft Authenticator, passkey met hardware dongle |
 | **Opstelling** | Fysieke toestellen op de host (geen VM): YubiKey, smartphone; python-fido2 en Wireshark |
 | **Status** | Aan te vullen |
 
@@ -21,7 +21,6 @@ Passkeys binden de privésleutel aan het echte domein. Een proxy met een nagemaa
 |---|---|---|
 | Passkey in Authenticator, cross-device | QR-code en Bluetooth Low Energy (hybride transport) | Is de proximity-check af te dwingen, of is de handshake door te sturen? |
 | Hardware dongle | USB en NFC | Is het signaal van de sleutel te relayen naar een lezer op afstand? |
-| Tenbeo | Hartslag- of ECG-biometrie | Is het een echte FIDO2-passkey of biometrische matching? |
 
 ## Waarom geen VM
 

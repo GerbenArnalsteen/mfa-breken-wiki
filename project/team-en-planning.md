@@ -31,7 +31,7 @@ Groep MFA4: Nezir Kurtesi, Zaid Ibrahimi, Michael Van Dingenen en Gerben Arnalst
 | 5 | MFA-matrix: SMS, OTP, push |
 | 6 | MFA-matrix: passwordless en passkey in Authenticator |
 | 7 | MFA-matrix: WHFB en hardware dongle; onderzoeksvraag PIN |
-| 8 | Tenbeo, inhaalwerk, verdedigingen ontwerpen |
+| 8 | Inhaalwerk, verdedigingen ontwerpen |
 | 9 | Verdedigingen testen: token binding en Conditional Access |
 | 10 | Quantumanalyse, scorekaart, rapport samenvoegen |
 | 11 | Demo's, lab-documentatie, reviewronde |

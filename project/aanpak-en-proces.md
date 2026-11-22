@@ -8,13 +8,13 @@ parent: "Project"
 
 ## 2.3 Aanpak: vier aanvalspaden
 
-De opdracht somt dertien losse items op. Methoden met dezelfde zwakte delen echter één aanvalstechniek. We groepeerden het werk daarom in vier paden, elk met één eigenaar in het team.
+De opdracht somt twaalf losse items op. Methoden met dezelfde zwakte delen echter één aanvalstechniek. We groepeerden het werk daarom in vier paden, elk met één eigenaar in het team.
 
 | Pad | Wat het test | Opstelling | Hoofdtooling | Kernvraag |
 |---|---|---|---|---|
 | A — AiTM via de browser | SMS, software-OTP, hardware-OTP, push; SAML/OIDC/OAuth als transport | Victim → proxy → tenant | Evilginx3 | Kan een deelbaar geheim of goedkeuring onderschept worden? |
 | B — Tokendiefstal en WHFB | PRT, refresh- en access-token; PIN tegenover wachtwoord | Attacker Windows en victim met vTPM | roadtx, AADInternals | Wat kan een aanvaller met een token, en stopt binding dat? |
-| C — Proximity bij passkeys | Passkey in Authenticator, hardware dongle, Tenbeo | Fysieke toestellen op de host | python-fido2, Wireshark | Houdt de proximity-check stand of is relaying mogelijk? |
+| C — Proximity bij passkeys | Passkey in Authenticator, hardware dongle | Fysieke toestellen op de host | python-fido2, Wireshark | Houdt de proximity-check stand of is relaying mogelijk? |
 | D — PKI en CBA | Certificate-based authentication | DC met AD CS en Kali | Certipy | Is de certificaatketen zelf het zwakke punt? |
 
 Elk onderdeel volgt hetzelfde stramien: werking, aanvalsoppervlak, uitgevoerde aanval en bevinding, verdediging, quantum. Dat zijn ook de criteria van de scorekaart.

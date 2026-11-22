@@ -24,7 +24,6 @@ parent: "Naslag"
 | 14 | AiTM tegen push | A | Aan te vullen | Evilginx3 | Aan te vullen | 6.6 |
 | 15 | Passkey in Authenticator: AiTM en proximity | C | Aan te vullen | python-fido2, Wireshark | Aan te vullen | 6.9 |
 | 16 | Hardware dongle: AiTM en relaying | C | Aan te vullen | python-fido2, Wireshark | Aan te vullen | 6.10 |
-| 17 | Tenbeo | C | Aan te vullen | Aan te vullen | Aan te vullen | 6.11 |
 
 {: .todo }
 > De opdracht vraagt per MFA-methode een schermopname of live-demo. Van de demo's van Pad B bestaan alleen screenshots; schermopnames moeten nog gemaakt worden. Vul per demo de bestandsnaam van de video in.

@@ -30,7 +30,6 @@ Voor authenticatie geldt een nuance. Bij versleuteling kan een aanvaller vandaag
 | WHFB | RSA of ECC in de TPM | **Nee** | Minpunt; TPM-chips zijn niet eenvoudig te vervangen |
 | Passkey in Authenticator | ECDSA P-256 | **Nee** | Minpunt |
 | Hardware dongle | ECDSA P-256 | **Nee** | Minpunt; de sleutel zelf moet vervangen worden |
-| Tenbeo | Te bevestigen | Onbekend | Hangt af van de werking |
 | CBA | RSA of ECC in X.509-certificaten | **Nee** | De hele PKI moet migreren |
 | SAML | RSA/ECDSA-handtekening op de assertion | Nee | Oud protocol, trage evolutie |
 | OAuth 2.0 en OIDC | RS256-handtekening op JWT's, TLS | Nee | Algoritme-onafhankelijk; migratie via de identiteitsprovider |

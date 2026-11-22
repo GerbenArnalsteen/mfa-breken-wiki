@@ -39,7 +39,6 @@ De scores volgen het model uit sectie 6.2: phishing-resistance (4), binding (3),
 | WHFB | Sleutels niet te exporteren; token wel te gebruiken via BrowserCore | Deels: extractie ja, gebruik pas met Token Protection | Nee | **8** | 6.8, 5.4, 7 | Getest |
 | Passkey in Authenticator | Domain binding stopt AiTM | Ja (te bevestigen) | Nee | **7,5** | 6.9 | Voorlopig |
 | Hardware dongle | Domain binding en fysieke aanwezigheid | Ja (te bevestigen) | Nee | **8** | 6.10 | Voorlopig |
-| Tenbeo | Werking niet bevestigd | Onbekend | Onbekend | **—** | 6.11 | Aan te vullen |
 
 ## 10.2 Scorekaart voor certificate-based authentication
 

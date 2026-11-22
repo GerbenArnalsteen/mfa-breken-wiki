@@ -14,7 +14,7 @@ We onderzoeken hoe goed Microsoft Entra ID standhoudt wanneer MFA aanstaat. De r
 
 ```mermaid
 flowchart LR
-    O["Opdracht<br/>4 protocollen · 3 tokens · 9 MFA-methoden"] --> P["Vier aanvalspaden"]
+    O["Opdracht<br/>4 protocollen · 3 tokens · 8 MFA-methoden"] --> P["Vier aanvalspaden"]
     P --> A["Pad A<br/>AiTM via de browser"]
     P --> B["Pad B<br/>Tokendiefstal en WHFB"]
     P --> C["Pad C<br/>Proximity bij passkeys"]
@@ -45,7 +45,7 @@ flowchart LR
 |---|---|---|
 | [A]({{ '/paden/pad-a/' | relative_url }}) | AiTM tegen SMS, OTP en push | Aan te vullen |
 | [B]({{ '/paden/pad-b/' | relative_url }}) | Tokendiefstal, WHFB, verdedigingen | Getest en gedocumenteerd |
-| [C]({{ '/paden/pad-c/' | relative_url }}) | Passkeys, proximity, Tenbeo | Aan te vullen |
+| [C]({{ '/paden/pad-c/' | relative_url }}) | Passkeys en proximity | Aan te vullen |
 | [D]({{ '/paden/pad-d/' | relative_url }}) | ESC1 op CBA | Getest; documentatie aan te vullen |
 
 ## Belangrijkste bevindingen tot nu toe

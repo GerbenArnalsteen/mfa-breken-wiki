@@ -24,7 +24,7 @@ De opdracht omvat zes onderdelen. De tabel toont waar elk onderdeel in dit rappo
 |---|---|
 | Vier authenticatieprotocollen: CBA, SAML, OAuth 2.0, OIDC | Hoofdstuk 4 |
 | Tokendiefstal en -misbruik: PRT, refresh-token, access-token | Hoofdstuk 5 |
-| Negen MFA-methoden, elk met een workaround en demo | Hoofdstuk 6 |
+| Acht MFA-methoden, elk met een workaround en demo | Hoofdstuk 6 |
 | Onderzoeksvraag WHFB: PIN van 4 tegenover wachtwoord van 12 | Hoofdstuk 7 |
 | Verdediging tegen tokendiefstal (token binding en andere) | Hoofdstuk 8 |
 | Quantumbestendigheid per methode | Hoofdstuk 9 |
