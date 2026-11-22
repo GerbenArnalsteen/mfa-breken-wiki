@@ -58,6 +58,19 @@ flowchart LR
 
 Het antwoord staat op [PIN tegenover wachtwoord]({{ '/resultaten/onderzoeksvraag/' | relative_url }}).
 
+## Protocoltest OAuth 2.0
+
+Naast de tokentests neemt Pad B de protocoltest van OAuth 2.0 op zich, omdat roadtx zelf een OAuth-client is. Het gaat om het protocol, niet om een MFA-methode. Zie het [Testplan protocollen]({{ '/naslag/protocoltesten/' | relative_url }}).
+
+| Playbook | Wat het test | Resultaat |
+|---|---|---|
+| [PB-11 Device code phishing]({{ '/playbooks/pb-11-device-code-phishing/' | relative_url }}) | Tokens gaan naar wie de flow startte | **Geslaagd** met Azure CLI en met Teams als client |
+| [PB-12 Device-code-flow blokkeren]({{ '/playbooks/pb-12-device-code-blokkeren/' | relative_url }}) | Conditional Access op de authenticatieflow | **Geblokkeerd** (foutcode 53003) |
+| [PB-13 Refresh-token naar een andere client]({{ '/playbooks/pb-13-foci/' | relative_url }}) | Een refresh-token werkt voor een hele familie clients | **Geslaagd** van Teams naar Office; het token van Azure CLI is geen familietoken |
+| [PB-14 Tokens en scopes inspecteren]({{ '/playbooks/pb-14-tokens-en-scopes/' | relative_url }}) | ROPC, scopes van een publieke client, ID-token | Wachtwoord-flow **geblokkeerd** door de platformpolicy (53003); ID-token is niet ondertekend (`alg: none`) |
+
+Niet in deze ronde, omdat er een eigen app-registratie voor nodig is: consent phishing en de tests op `redirect_uri`, PKCE en `state`.
+
 ## Conclusie
 
 Een token is een toegangsbewijs dat losstaat van de manier waarop de gebruiker zich aanmeldde. Zonder binding aan een toestel is elk refresh-token overdraagbaar. Met TPM-binding is de PRT niet te stelen, maar wel te gebruiken door wie code kan uitvoeren in de sessie van de gebruiker. En wie een eigen toestel kan registreren, krijgt een PRT die volledig van hem is. Hoofdstuk 8 toont welke verdedigingen elk van deze drie gevallen tegenhouden.

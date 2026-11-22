@@ -85,10 +85,33 @@ Resultaat: geslaagd op beide fronten.
 
 *Device code phishing* is de enige flow waarbij de aanvaller de flow start namens het slachtoffer. Het slachtoffer meldt aan op de echte Microsoft-pagina met eigen wachtwoord en MFA; de aanvaller, die het token-endpoint bevraagt, ontvangt de tokens. *Consent phishing* vraagt nooit om een wachtwoord: het slachtoffer geeft zelf toestemming aan een kwaadaardige applicatie, die daarna met `offline_access` langdurig toegang houdt.
 
-**Uitgevoerde aanvallen — Getest.** De tokenkant van OAuth is in Pad B aangetoond: tokens verkrijgen met enkel een wachtwoord, een refresh-token hergebruiken en een PRT inwisselen voor access-tokens (hoofdstuk 5). In die tests gebruikte roadtx de wachtwoord-flow (Resource Owner Password Credentials) met de client-ID van de Microsoft Azure CLI. Dat die flow in de tenant werkte voor een account zonder MFA-eis, is zelf een bevinding: RFC 9700 raadt deze flow af.
+**Uitgevoerde aanvallen — Getest.** OAuth is op twee manieren getest. De tokenkant is in Pad B aangetoond: tokens verkrijgen met enkel een wachtwoord, een refresh-token hergebruiken en een PRT inwisselen voor access-tokens (hoofdstuk 5). Daarnaast is het protocol zelf getest, los van een MFA-methode, op 22/11/2026 met roadtx en rechtstreekse aanvragen aan het token-endpoint.
 
-{: .todo }
-> Door de eigenaar van Pad A: is er een OAuth-specifieke aanval (device code phishing of consent phishing) live uitgevoerd? Zo ja: stappen, resultaat en screenshots.
+| Test | Wat het toont | Resultaat | Playbook |
+|---|---|---|---|
+| Device code phishing | De tokens gaan naar wie de flow startte, niet naar wie aanmeldt | Geslaagd | [PB-11]({{ '/playbooks/pb-11-device-code-phishing/' | relative_url }}) |
+| Device-code-flow blokkeren | Conditional Access op de authenticatieflow | Aanval geblokkeerd | [PB-12]({{ '/playbooks/pb-12-device-code-blokkeren/' | relative_url }}) |
+| Familietokens (FOCI) | Een refresh-token van één client werkt bij een andere client | Geslaagd van Teams naar Office; geweigerd met Azure CLI | [PB-13]({{ '/playbooks/pb-13-foci/' | relative_url }}) |
+| Wachtwoord-flow en tokeninhoud | ROPC, scopes van een publieke client, ID-token | Wachtwoord-flow geblokkeerd door een platformpolicy | [PB-14]({{ '/playbooks/pb-14-tokens-en-scopes/' | relative_url }}) |
+
+*Device code phishing.* De aanvaller startte de flow met roadtx; het slachtoffer voerde de code in op de echte Microsoft-pagina en meldde aan. De aanvaller kreeg een access-token en een refresh-token op naam van het slachtoffer, riep daarmee Microsoft Graph aan en haalde met het refresh-token een nieuw access-token op. In de test werd alleen een wachtwoord gevraagd (`amr: pwd`); dat ook een phishing-resistente factor de aanval niet stopt, volgt uit het ontwerp van de flow maar is hier niet aangetoond.
+
+Twee vaststellingen maken de aanval sterker dan verwacht:
+
+- *De aanvaller kiest de client.* Met Azure CLI las het slachtoffer "Microsoft Azure Cross-platform Command Line Interface"; met Teams stond er "Microsoft Teams". Met de client veranderen ook de scopes: Azure CLI geeft beheer van gebruikers, groepen en applicaties, Teams geeft mail, bestanden, agenda en chat. Het slachtoffer krijgt die rechten nooit te zien.
+- *Het spoor in het log is beperkt.* De aanmelding staat in het sign-in log met de browser van het slachtoffer. De aanvaller wordt pas zichtbaar bij het gebruik van het refresh-token, als user agent `python-requests`. Entra onthoudt wel dat de sessie uit de device-code-flow komt en markeert ze als ongebonden.
+
+Microsoft heeft remmen in de flow gebouwd: de codepagina waarschuwt voor codes uit onbetrouwbare bronnen, en een goedkeuringsscherm noemt de applicatie en de locatie van het andere toestel en raadt af goed te keuren bij een onverwachte code. Beide leggen de beslissing bij de gebruiker.
+
+*Blokkeren met Conditional Access.* Een policy met de voorwaarde Authentication flows → Device code flow en Grant: Block stopte de aanval na de aanmelding, met foutcode 53003. De aanvaller kreeg geen tokens en geen foutmelding; een gewone aanmelding van hetzelfde account bleef werken. Dit is de enige geteste verdediging die niet van de gebruiker afhangt.
+
+*Familietokens.* Volgens de standaard hoort een refresh-token bij één client (RFC 6749, sectie 6). Het refresh-token van Teams bleek een familietoken (`foci: 1` in het tokenantwoord) en leverde zonder nieuwe aanmelding een access-token van Office op, met de bredere scopes van Office. Het slachtoffer keurde alleen "Microsoft Teams" goed. Een client buiten de familie werd geweigerd (`AADSTS70000`). Azure CLI gedroeg zich in deze tenant ook als een client buiten de familie, hoewel de literatuur die client als lid vermeldt; de reden is niet vastgesteld.
+
+*Wachtwoord-flow.* De wachtwoord-flow (Resource Owner Password Credentials) heeft geen aanmeldpagina en kan dus geen MFA vragen; RFC 9700 raadt ze af. Op 12/11/2026 werkte ze in de tenant voor een account zonder MFA-eis. Op 22/11/2026 werd ze geblokkeerd door de platformpolicy uit hoofdstuk 8, omdat roadtx geen besturingssysteem meldt. Opvallend is dat die policy alleen op Exchange Online gericht is en toch een aanvraag voor Microsoft Graph blokkeerde; de verklaring is niet geverifieerd.
+
+*Niet getest.* Consent phishing en de tests op `redirect_uri`, PKCE en `state` vragen een eigen app-registratie en zijn nog niet uitgevoerd (zie het [Testplan protocollen]({{ '/naslag/protocoltesten/' | relative_url }})).
+
+**Verdediging.** De device-code-flow blokkeren met Conditional Access voor iedereen die ze niet nodig heeft; platformen en clients beperken; sign-in logs bewaken op "Device code flow" en op een wissel van user agent binnen één sessie; gebruikers leren dat een onverwachte code nooit ingevoerd of goedgekeurd wordt. Token Protection bindt de sessie aan het toestel, maar gold in de test niet voor deze flow.
 
 **Phishing-resistance.** Niet inherent aanwezig. OAuth beschermt niet tegen een gebruiker die vrijwillig toestemming geeft of tegen een proxy.
 
@@ -105,6 +128,8 @@ Resultaat: geslaagd op beide fronten.
 - *AiTM:* de browser-flow is via een reverse proxy te onderscheppen.
 
 **Uitwerking.** OIDC is het protocol waarover de AiTM-aanval van Pad A loopt: de proxy onderschept de sessiecookie en tokens na een geldige aanmelding.
+
+Het ID-token zelf is op 22/11/2026 bekeken in [PB-14]({{ '/playbooks/pb-14-tokens-en-scopes/' | relative_url }}). Het ID-token uit een device-code-aanmelding met roadtx was niet ondertekend (`alg: none`), had de client-ID van de applicatie als `aud` en bevatte geen `nonce`. De validatie van het ID-token door een applicatie is nog niet getest (zie het [Testplan protocollen]({{ '/naslag/protocoltesten/' | relative_url }})).
 
 {: .todo }
 > Door de eigenaar van Pad A: het resultaat van de AiTM-demo over OIDC (welke cookies en tokens zijn onderschept, hoe is de sessie hergebruikt), met screenshots.

@@ -36,3 +36,6 @@ Deze drie policies zijn aangemaakt voor hoofdstuk 8. Ze zijn alleen op de eigen 
 | `28-CA-TokenProtection` | `28_tu_token`, `28_tu_whbf` | Exchange Online, SharePoint Online | Platform Windows; client apps "Mobile apps and desktop clients" | Session: Require token protection for sign-in sessions |
 | `28-CA-BlockUnknownPlatform` | `28_tu_token` | Exchange Online | Platform: alle behalve Windows | Grant: Block access |
 | `28-CA-DeviceRegMFA` | `28_tu_token` | User action: Register or join devices | — | Grant: Require multifactor authentication |
+| `28-CA-BlockDeviceCode` | `28_tu_whbf` | All resources | Authentication flows: Device code flow | Grant: Block access |
+
+De laatste policy is toegevoegd op 22/11/2026 voor de protocoltest van OAuth 2.0 ([PB-12]({{ '/playbooks/pb-12-device-code-blokkeren/' | relative_url }})).

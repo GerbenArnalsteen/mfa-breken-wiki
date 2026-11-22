@@ -20,6 +20,10 @@ Eén pagina per aanval of test, stap voor stap uitvoerbaar. Elk playbook heeft d
 | PB-08 | [TPM-lockout van de WHFB-PIN]({{ '/playbooks/pb-08-tpm-lockout/' | relative_url }}) | B | Meting | Voltooid |
 | PB-09 | [Smart lockout van het wachtwoord]({{ '/playbooks/pb-09-smart-lockout/' | relative_url }}) | B | Meting | Voltooid |
 | PB-10 | [ESC1 op CBA]({{ '/playbooks/pb-10-esc1/' | relative_url }}) | D | Aanval | Geslaagd; aan te vullen |
+| PB-11 | [Device code phishing]({{ '/playbooks/pb-11-device-code-phishing/' | relative_url }}) | B (OAuth) | Aanval | Geslaagd |
+| PB-12 | [Device-code-flow blokkeren]({{ '/playbooks/pb-12-device-code-blokkeren/' | relative_url }}) | B (OAuth) | Verdediging | Geblokkeerd |
+| PB-13 | [Refresh-token naar een andere client (FOCI)]({{ '/playbooks/pb-13-foci/' | relative_url }}) | B (OAuth) | Aanval | Geslaagd met Teams; geweigerd met Azure CLI |
+| PB-14 | [Tokens en scopes inspecteren]({{ '/playbooks/pb-14-tokens-en-scopes/' | relative_url }}) | B (OAuth, OIDC) | Meting | Voltooid; wachtwoord-flow geblokkeerd |
 | — | [Sjabloon voor een nieuw playbook]({{ '/playbooks/sjabloon/' | relative_url }}) | | | |
 
 {: .todo }
