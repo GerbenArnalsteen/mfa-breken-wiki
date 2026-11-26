@@ -6,65 +6,169 @@ parent: "Resultaten"
 
 # Scorekaart
 
+Elke MFA-methode krijgt een score op 10. Hoe hoger, hoe moeilijker de methode te omzeilen is in de standaardconfiguratie, dus zonder de verdedigingen uit hoofdstuk 8.
+
+**In het kort**
+
+- **De methoden vallen in twee groepen.** Methoden met een sleutel die aan het toestel of het domein gebonden is, halen 7 of meer. Methoden met een code of een goedkeuring die door te sturen is, blijven onder 5. Daartussen zit niets.
+- **Geen enkele methode haalt 10.** Ook de sterkste verliezen een punt op tokenrisico en een punt op quantum.
+- **De configuratie telt even zwaar als de methode.** CBA zakt van 7 naar 3 door één fout in een certificaattemplate.
+
 {: .todo }
-> De scores voor de methoden van Pad A en Pad C zijn voorlopig en steunen op analyse.
+> Alleen de scores met het label **Getest** steunen op een uitgevoerde aanval. **Voorlopig** (Pad A en Pad C) en **Analyse** steunen op redenering en moeten bevestigd of bijgesteld worden zodra de demo's zijn uitgevoerd.
+
+## Overzicht
+
+Elke balk is 10 punten breed. De kleuren tonen waar de punten vandaan komen; het grijze deel zijn de punten die de methode niet haalt.
+
+<style>
+.sk { margin: 1.25rem 0 1.75rem; font-size: 0.875rem; color: #27262b; }
+.sk-legend { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; margin-bottom: 0.9rem; }
+.sk-key { display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap; }
+.sk-dot { width: 0.8rem; height: 0.8rem; border-radius: 2px; display: inline-block; }
+.sk-group { font-weight: 600; margin: 1.1rem 0 0.4rem; padding: 0.3rem 0.6rem; border-left: 4px solid #5c5962; background: #f5f6fa; }
+.sk-row { display: grid; grid-template-columns: minmax(0, 1fr) 3.6rem; column-gap: 0.75rem; row-gap: 0.2rem; align-items: center; padding: 0.55rem 0; border-bottom: 1px solid #eeebee; }
+.sk-name { grid-column: 1 / -1; font-weight: 600; }
+.sk-bar { display: flex; height: 1.15rem; background: #e9e8ee; border-radius: 3px; overflow: hidden; }
+.sk-seg { height: 100%; box-sizing: border-box; border-right: 2px solid #fff; }
+.sk-total { font-size: 1.15rem; font-weight: 700; text-align: right; white-space: nowrap; }
+.sk-of { font-size: 0.75rem; font-weight: 400; color: #5c5962; }
+.sk-detail { grid-column: 1 / -1; font-size: 0.75rem; color: #5c5962; }
+.sk-status { font-size: 0.6875rem; font-weight: 600; padding: 0.05rem 0.4rem; border-radius: 3px; margin-left: 0.35rem; vertical-align: middle; white-space: nowrap; }
+.sk-st-getest { background: #d9f2e3; color: #14532d; }
+.sk-st-voorlopig { background: #fdf0c4; color: #6b4a00; }
+.sk-st-analyse { background: #e3e8f5; color: #26386b; }
+.sk-ph { background: #1f6feb; }
+.sk-bi { background: #0f9d8a; }
+.sk-to { background: #d99a00; }
+.sk-qu { background: #8250c4; }
+</style>
+
+<div class="sk">
+<div class="sk-legend"><span class="sk-key"><span class="sk-dot sk-ph"></span>Phishing-resistance (max. 4)</span><span class="sk-key"><span class="sk-dot sk-bi"></span>Binding (max. 3)</span><span class="sk-key"><span class="sk-dot sk-to"></span>Tokenrisico (max. 2)</span><span class="sk-key"><span class="sk-dot sk-qu"></span>Quantum (max. 1)</span></div>
+<div class="sk-group">Sterk: 7 of meer</div>
+<div class="sk-row">
+<div class="sk-name">WHFB <span class="sk-status sk-st-getest">Getest</span></div>
+<div class="sk-bar" role="img" aria-label="WHFB: 8 op 10. Phishing-resistance 4/4 · Binding 3/3 · Tokenrisico 1/2 · Quantum 0/1"><span class="sk-seg sk-ph" style="width:40%" title="Phishing-resistance: 4 van 4"></span><span class="sk-seg sk-bi" style="width:30%" title="Binding: 3 van 3"></span><span class="sk-seg sk-to" style="width:10%" title="Tokenrisico: 1 van 2"></span></div>
+<div class="sk-total">8<span class="sk-of">/10</span></div>
+<div class="sk-detail">Phishing-resistance 4/4 · Binding 3/3 · Tokenrisico 1/2 · Quantum 0/1</div>
+</div>
+<div class="sk-row">
+<div class="sk-name">Hardware dongle <span class="sk-status sk-st-voorlopig">Voorlopig</span></div>
+<div class="sk-bar" role="img" aria-label="Hardware dongle: 8 op 10. Phishing-resistance 4/4 · Binding 3/3 · Tokenrisico 1/2 · Quantum 0/1"><span class="sk-seg sk-ph" style="width:40%" title="Phishing-resistance: 4 van 4"></span><span class="sk-seg sk-bi" style="width:30%" title="Binding: 3 van 3"></span><span class="sk-seg sk-to" style="width:10%" title="Tokenrisico: 1 van 2"></span></div>
+<div class="sk-total">8<span class="sk-of">/10</span></div>
+<div class="sk-detail">Phishing-resistance 4/4 · Binding 3/3 · Tokenrisico 1/2 · Quantum 0/1</div>
+</div>
+<div class="sk-row">
+<div class="sk-name">Passkey in Authenticator <span class="sk-status sk-st-voorlopig">Voorlopig</span></div>
+<div class="sk-bar" role="img" aria-label="Passkey in Authenticator: 7,5 op 10. Phishing-resistance 4/4 · Binding 2,5/3 · Tokenrisico 1/2 · Quantum 0/1"><span class="sk-seg sk-ph" style="width:40%" title="Phishing-resistance: 4 van 4"></span><span class="sk-seg sk-bi" style="width:25%" title="Binding: 2,5 van 3"></span><span class="sk-seg sk-to" style="width:10%" title="Tokenrisico: 1 van 2"></span></div>
+<div class="sk-total">7,5<span class="sk-of">/10</span></div>
+<div class="sk-detail">Phishing-resistance 4/4 · Binding 2,5/3 · Tokenrisico 1/2 · Quantum 0/1</div>
+</div>
+<div class="sk-row">
+<div class="sk-name">CBA, correct beheerde PKI <span class="sk-status sk-st-analyse">Analyse</span></div>
+<div class="sk-bar" role="img" aria-label="CBA, correct beheerde PKI: 7 op 10. Phishing-resistance 4/4 · Binding 2/3 · Tokenrisico 1/2 · Quantum 0/1"><span class="sk-seg sk-ph" style="width:40%" title="Phishing-resistance: 4 van 4"></span><span class="sk-seg sk-bi" style="width:20%" title="Binding: 2 van 3"></span><span class="sk-seg sk-to" style="width:10%" title="Tokenrisico: 1 van 2"></span></div>
+<div class="sk-total">7<span class="sk-of">/10</span></div>
+<div class="sk-detail">Phishing-resistance 4/4 · Binding 2/3 · Tokenrisico 1/2 · Quantum 0/1</div>
+</div>
+<div class="sk-group">Zwak: minder dan 5</div>
+<div class="sk-row">
+<div class="sk-name">Passwordless phone sign-in <span class="sk-status sk-st-voorlopig">Voorlopig</span></div>
+<div class="sk-bar" role="img" aria-label="Passwordless phone sign-in: 4,5 op 10. Phishing-resistance 1,5/4 · Binding 1,5/3 · Tokenrisico 1/2 · Quantum 0,5/1"><span class="sk-seg sk-ph" style="width:15%" title="Phishing-resistance: 1,5 van 4"></span><span class="sk-seg sk-bi" style="width:15%" title="Binding: 1,5 van 3"></span><span class="sk-seg sk-to" style="width:10%" title="Tokenrisico: 1 van 2"></span><span class="sk-seg sk-qu" style="width:5%" title="Quantum: 0,5 van 1"></span></div>
+<div class="sk-total">4,5<span class="sk-of">/10</span></div>
+<div class="sk-detail">Phishing-resistance 1,5/4 · Binding 1,5/3 · Tokenrisico 1/2 · Quantum 0,5/1</div>
+</div>
+<div class="sk-row">
+<div class="sk-name">Authenticator-push <span class="sk-status sk-st-voorlopig">Voorlopig</span></div>
+<div class="sk-bar" role="img" aria-label="Authenticator-push: 4 op 10. Phishing-resistance 1/4 · Binding 1/3 · Tokenrisico 1/2 · Quantum 1/1"><span class="sk-seg sk-ph" style="width:10%" title="Phishing-resistance: 1 van 4"></span><span class="sk-seg sk-bi" style="width:10%" title="Binding: 1 van 3"></span><span class="sk-seg sk-to" style="width:10%" title="Tokenrisico: 1 van 2"></span><span class="sk-seg sk-qu" style="width:10%" title="Quantum: 1 van 1"></span></div>
+<div class="sk-total">4<span class="sk-of">/10</span></div>
+<div class="sk-detail">Phishing-resistance 1/4 · Binding 1/3 · Tokenrisico 1/2 · Quantum 1/1</div>
+</div>
+<div class="sk-row">
+<div class="sk-name">Hardware-OTP <span class="sk-status sk-st-voorlopig">Voorlopig</span></div>
+<div class="sk-bar" role="img" aria-label="Hardware-OTP: 3,5 op 10. Phishing-resistance 0,5/4 · Binding 1/3 · Tokenrisico 1/2 · Quantum 1/1"><span class="sk-seg sk-ph" style="width:5%" title="Phishing-resistance: 0,5 van 4"></span><span class="sk-seg sk-bi" style="width:10%" title="Binding: 1 van 3"></span><span class="sk-seg sk-to" style="width:10%" title="Tokenrisico: 1 van 2"></span><span class="sk-seg sk-qu" style="width:10%" title="Quantum: 1 van 1"></span></div>
+<div class="sk-total">3,5<span class="sk-of">/10</span></div>
+<div class="sk-detail">Phishing-resistance 0,5/4 · Binding 1/3 · Tokenrisico 1/2 · Quantum 1/1</div>
+</div>
+<div class="sk-row">
+<div class="sk-name">Software-OTP <span class="sk-status sk-st-voorlopig">Voorlopig</span></div>
+<div class="sk-bar" role="img" aria-label="Software-OTP: 3 op 10. Phishing-resistance 0,5/4 · Binding 0,5/3 · Tokenrisico 1/2 · Quantum 1/1"><span class="sk-seg sk-ph" style="width:5%" title="Phishing-resistance: 0,5 van 4"></span><span class="sk-seg sk-bi" style="width:5%" title="Binding: 0,5 van 3"></span><span class="sk-seg sk-to" style="width:10%" title="Tokenrisico: 1 van 2"></span><span class="sk-seg sk-qu" style="width:10%" title="Quantum: 1 van 1"></span></div>
+<div class="sk-total">3<span class="sk-of">/10</span></div>
+<div class="sk-detail">Phishing-resistance 0,5/4 · Binding 0,5/3 · Tokenrisico 1/2 · Quantum 1/1</div>
+</div>
+<div class="sk-row">
+<div class="sk-name">CBA, kwetsbare template (ESC1) <span class="sk-status sk-st-getest">Getest</span></div>
+<div class="sk-bar" role="img" aria-label="CBA, kwetsbare template (ESC1): 3 op 10. Phishing-resistance 2/4 · Binding 0/3 · Tokenrisico 1/2 · Quantum 0/1"><span class="sk-seg sk-ph" style="width:20%" title="Phishing-resistance: 2 van 4"></span><span class="sk-seg sk-to" style="width:10%" title="Tokenrisico: 1 van 2"></span></div>
+<div class="sk-total">3<span class="sk-of">/10</span></div>
+<div class="sk-detail">Phishing-resistance 2/4 · Binding 0/3 · Tokenrisico 1/2 · Quantum 0/1</div>
+</div>
+<div class="sk-row">
+<div class="sk-name">SMS <span class="sk-status sk-st-voorlopig">Voorlopig</span></div>
+<div class="sk-bar" role="img" aria-label="SMS: 2 op 10. Phishing-resistance 0/4 · Binding 0/3 · Tokenrisico 1/2 · Quantum 1/1"><span class="sk-seg sk-to" style="width:10%" title="Tokenrisico: 1 van 2"></span><span class="sk-seg sk-qu" style="width:10%" title="Quantum: 1 van 1"></span></div>
+<div class="sk-total">2<span class="sk-of">/10</span></div>
+<div class="sk-detail">Phishing-resistance 0/4 · Binding 0/3 · Tokenrisico 1/2 · Quantum 1/1</div>
+</div>
+</div>
 
 ## 6.2 Het scoremodel
 
-Elke methode krijgt een score op 10, opgebouwd uit de vier criteria die de opdracht noemt. Phishing-resistance weegt het zwaarst, omdat AiTM de meest gebruikte aanval is.
+De score is de som van vier criteria uit de opdracht. Phishing-resistance weegt het zwaarst, omdat AiTM de meest gebruikte aanval is.
 
-| Criterium | Maximum | Wat we beoordelen |
-|---|---|---|
-| Phishing-resistance | 4 | Houdt de methode een proxy of nagemaakte site tegen? |
-| Binding | 3 | Is de factor aan een toestel of domein gebonden, en is de sleutel exporteerbaar? |
-| Tokenrisico | 2 | Hoe bruikbaar is het token na de aanmelding voor een aanvaller? |
-| Quantumbestendigheid | 1 | Blijft de onderliggende cryptografie veilig na Q-day? |
+| Criterium | Maximum | Wat we beoordelen | Hoge score betekent |
+|---|---|---|---|
+| Phishing-resistance | 4 | Houdt de methode een proxy of nagemaakte site tegen? | Een AiTM-proxy krijgt geen bruikbare aanmelding |
+| Binding | 3 | Is de factor aan een toestel of domein gebonden, en is de sleutel exporteerbaar? | De sleutel verlaat het toestel niet |
+| Tokenrisico | 2 | Hoe bruikbaar is het token na de aanmelding voor een aanvaller? | Een gestolen token is elders niet bruikbaar |
+| Quantumbestendigheid | 1 | Blijft de onderliggende cryptografie veilig na Q-day? | De cryptografie blijft veilig na Q-day |
 
-De scores gelden voor de standaardconfiguratie zonder de verdedigingen uit hoofdstuk 8. Het tokenrisico is voor bijna alle methoden gelijk: na de aanmelding ontstaat een sessie die zonder Token Protection niet aan het toestel gebonden is.
+Twee dingen om bij het lezen te onthouden:
 
-{: .todo }
-> De scores voor de methoden van Pad A en Pad C zijn voorlopig. Ze steunen op analyse en moeten bevestigd of bijgesteld worden zodra de demo's zijn uitgevoerd.
-
-De scores volgen het model uit sectie 6.2: phishing-resistance (4), binding (3), tokenrisico (2) en quantum (1). SAML, OAuth 2.0 en OIDC bieden zelf geen phishing-resistance; de factor bepaalt de score. Voor die drie protocollen geldt daarom dezelfde score per MFA-methode. CBA is zelf de factor en staat als aparte rij.
+- **Tokenrisico is voor alle methoden 1 op 2.** Na de aanmelding ontstaat een sessie die zonder Token Protection niet aan het toestel gebonden is. Dit criterium maakt dus geen verschil tussen de methoden.
+- **SAML, OAuth 2.0 en OIDC hebben geen eigen score.** Die protocollen bieden zelf geen phishing-resistance; de factor bepaalt de score. Dezelfde score geldt dus over de drie protocollen heen. CBA is zelf de factor en heeft daarom eigen rijen.
 
 ## 10.1 Scorekaart per MFA-methode (over SAML, OAuth 2.0 en OIDC)
 
-| MFA-methode | Primaire bevinding | Aanval geblokkeerd? | Quantum | Score | Onderbouwing | Status |
+Gesorteerd van sterk naar zwak.
+
+| MFA-methode | Score | Aanval geblokkeerd? | Primaire bevinding | Quantum | Onderbouwing | Status |
 |---|---|---|---|---|---|---|
-| SMS | Code is door te sturen; SIM-swap mogelijk | Nee | N.v.t. | **2** | 6.3 | Voorlopig |
-| Software-OTP | Code is door te sturen; seed kopieerbaar | Nee | Ja | **3** | 6.4 | Voorlopig |
-| Hardware-OTP | Code is door te sturen; seed beschermd | Nee | Ja | **3,5** | 6.5 | Voorlopig |
-| Authenticator-push | Number matching stopt fatigue, geen proxy | Nee | Gedeeltelijk | **4** | 6.6 | Voorlopig |
-| Passwordless phone sign-in | Geen wachtwoord, wel door te sturen | Nee | Nee | **4,5** | 6.7 | Voorlopig |
-| WHFB | Sleutels niet te exporteren; token wel te gebruiken via BrowserCore | Deels: extractie ja, gebruik pas met Token Protection | Nee | **8** | 6.8, 5.4, 7 | Getest |
-| Passkey in Authenticator | Domain binding stopt AiTM | Ja (te bevestigen) | Nee | **7,5** | 6.9 | Voorlopig |
-| Hardware dongle | Domain binding en fysieke aanwezigheid | Ja (te bevestigen) | Nee | **8** | 6.10 | Voorlopig |
+| WHFB | **8** | Deels: extractie ja, gebruik pas met Token Protection | Sleutels niet te exporteren; token wel te gebruiken via BrowserCore | Nee | 6.8, 5.4, 7 | Getest |
+| Hardware dongle | **8** | Ja (te bevestigen) | Domain binding en fysieke aanwezigheid | Nee | 6.10 | Voorlopig |
+| Passkey in Authenticator | **7,5** | Ja (te bevestigen) | Domain binding stopt AiTM | Nee | 6.9 | Voorlopig |
+| Passwordless phone sign-in | **4,5** | Nee | Geen wachtwoord, wel door te sturen | Nee | 6.7 | Voorlopig |
+| Authenticator-push | **4** | Nee | Number matching stopt fatigue, geen proxy | Gedeeltelijk | 6.6 | Voorlopig |
+| Hardware-OTP | **3,5** | Nee | Code is door te sturen; seed beschermd | Ja | 6.5 | Voorlopig |
+| Software-OTP | **3** | Nee | Code is door te sturen; seed kopieerbaar | Ja | 6.4 | Voorlopig |
+| SMS | **2** | Nee | Code is door te sturen; SIM-swap mogelijk | N.v.t. | 6.3 | Voorlopig |
 
 ## 10.2 Scorekaart voor certificate-based authentication
 
-| Configuratie | Primaire bevinding | Aanval geblokkeerd? | Quantum | Score | Onderbouwing | Status |
+| Configuratie | Score | Aanval geblokkeerd? | Primaire bevinding | Quantum | Onderbouwing | Status |
 |---|---|---|---|---|---|---|
-| CBA met correct beheerde PKI | Geen deelbaar geheim; sterkte hangt af van sleutelopslag | Ja | Nee | **7** | 4.1 | Analyse |
-| CBA met kwetsbare template (ESC1) | Vervalst certificaat aanvaard als MFA | Nee | Nee | **3** | 4.1 | Getest |
+| CBA met correct beheerde PKI | **7** | Ja | Geen deelbaar geheim; sterkte hangt af van sleutelopslag | Nee | 4.1 | Analyse |
+| CBA met kwetsbare template (ESC1) | **3** | Nee | Vervalst certificaat aanvaard als MFA | Nee | 4.1, [PB-10]({{ '/playbooks/pb-10-esc1/' | relative_url }}) | Getest |
 
-Opbouw: correct beheerd 4 + 2 + 1 + 0; met ESC1 zakt phishing-resistance naar 2 en binding naar 0, omdat iedereen met inschrijfrechten een geldig certificaat op andermans naam krijgt.
+Met ESC1 zakt phishing-resistance van 4 naar 2 en binding van 2 naar 0, omdat iedereen met inschrijfrechten een geldig certificaat op andermans naam krijgt.
 
 ## 10.3 Opbouw van de scores
 
-| Methode | Phishing-resistance (4) | Binding (3) | Tokenrisico (2) | Quantum (1) | Totaal |
+Dezelfde cijfers als in het overzicht, per criterium.
+
+| Methode | Phishing-resistance (max. 4) | Binding (max. 3) | Tokenrisico (max. 2) | Quantum (max. 1) | Totaal (op 10) |
 |---|---|---|---|---|---|
-| SMS | 0 | 0 | 1 | 1 | 2 |
-| Software-OTP | 0,5 | 0,5 | 1 | 1 | 3 |
-| Hardware-OTP | 0,5 | 1 | 1 | 1 | 3,5 |
-| Authenticator-push | 1 | 1 | 1 | 1 | 4 |
-| Passwordless phone sign-in | 1,5 | 1,5 | 1 | 0,5 | 4,5 |
-| WHFB | 4 | 3 | 1 | 0 | 8 |
-| Passkey in Authenticator | 4 | 2,5 | 1 | 0 | 7,5 |
-| Hardware dongle | 4 | 3 | 1 | 0 | 8 |
-| CBA (correct beheerd) | 4 | 2 | 1 | 0 | 7 |
+| WHFB | 4 | 3 | 1 | 0 | **8** |
+| Hardware dongle | 4 | 3 | 1 | 0 | **8** |
+| Passkey in Authenticator | 4 | 2,5 | 1 | 0 | **7,5** |
+| CBA, correct beheerde PKI | 4 | 2 | 1 | 0 | **7** |
+| Passwordless phone sign-in | 1,5 | 1,5 | 1 | 0,5 | **4,5** |
+| Authenticator-push | 1 | 1 | 1 | 1 | **4** |
+| Hardware-OTP | 0,5 | 1 | 1 | 1 | **3,5** |
+| Software-OTP | 0,5 | 0,5 | 1 | 1 | **3** |
+| CBA, kwetsbare template (ESC1) | 2 | 0 | 1 | 0 | **3** |
+| SMS | 0 | 0 | 1 | 1 | **2** |
 
 ## 10.4 Wat de scorekaart toont
 
-- **Er is een scherpe grens tussen 4,5 en 7,5.** Aan de ene kant staan de methoden met een deelbaar geheim of een goedkeuring, aan de andere kant de methoden met een domeingebonden sleutel.
+- **Er is een scherpe grens tussen 4,5 en 7.** Aan de ene kant staan de methoden met een deelbaar geheim of een goedkeuring, aan de andere kant de methoden met een domeingebonden sleutel. Het verschil zit bijna volledig in phishing-resistance en binding.
 - **Geen enkele methode haalt 10.** De sterkste methoden verliezen een punt op tokenrisico, omdat de sessie na de aanmelding zonder extra policy niet gebonden is, en een punt op quantum.
 - **Configuratie weegt zwaarder dan de methode.** CBA zakt van 7 naar 3 door één fout in een template. WHFB zou stijgen met Token Protection en zonder wachtwoord-terugval.
