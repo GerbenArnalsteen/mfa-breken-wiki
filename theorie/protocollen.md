@@ -39,7 +39,7 @@ Resultaat: geslaagd op beide fronten.
 - **Cloud:** de MFA-policy is omzeild. Entra ID aanvaardde het certificaat als MFA, zonder dat de Authenticator-app nodig was.
 
 {: .todo }
-> Door de eigenaar van Pad D: de exacte Certipy-commando's (`certipy find`, `certipy req`, `certipy auth`), de configuratie van de template en van Entra CBA (telt het certificaat als één of twee factoren, welke mapping), en de screenshots.
+> Nog aan te vullen door de eigenaar van Pad D: de instellingen van de template en de uitvoer van `certipy find`; het tabblad Configure van Entra CBA (één of twee factoren, welke mapping); bevestiging dat de Conditional Access-policy op On stond en niet op Report-only; het sign-in log van de aanmelding in de cloud; dezelfde aanvraag met een gewone domeingebruiker in plaats van Administrator. Details in [PB-10]({{ '/playbooks/pb-10-esc1/' | relative_url }}).
 
 **Waarom de aanval slaagt.** Het protocol zelf is niet gebroken. Entra ID vertrouwt elk certificaat dat door de geconfigureerde CA is uitgegeven en dat op een account past. De vraag "wie is deze gebruiker" is daardoor verschoven naar "wie mag bij deze CA een certificaat op die naam krijgen". Een fout in één template volstaat om elke gebruiker te imiteren, inclusief het MFA-bewijs.
 

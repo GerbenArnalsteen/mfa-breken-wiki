@@ -46,7 +46,7 @@ flowchart LR
 | [A]({{ '/paden/pad-a/' | relative_url }}) | AiTM tegen SMS, OTP en push | Aan te vullen |
 | [B]({{ '/paden/pad-b/' | relative_url }}) | Tokendiefstal, WHFB, verdedigingen | Getest en gedocumenteerd |
 | [C]({{ '/paden/pad-c/' | relative_url }}) | Passkeys en proximity | Aan te vullen |
-| [D]({{ '/paden/pad-d/' | relative_url }}) | ESC1 op CBA | Getest; documentatie aan te vullen |
+| [D]({{ '/paden/pad-d/' | relative_url }}) | ESC1 op CBA | Getest; gedocumenteerd in PB-10, enkele punten aan te vullen |
 
 ## Belangrijkste bevindingen tot nu toe
 

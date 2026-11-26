@@ -11,7 +11,7 @@ parent: "Naslag"
 | 1 | Demoresultaten Pad A: AiTM tegen SMS, software-OTP, hardware-OTP en push | Pad A |
 | 2 | OAuth-specifieke demo (device code of consent phishing): uitgevoerd of analyse? | Pad A |
 | 3 | Demoresultaten Pad C: passkey in Authenticator, hardware dongle, proximity en relaying | Pad C |
-| 5 | Pad D: commando's, configuratie en screenshots van de ESC1-aanval | Pad D |
+| 5 | Pad D: commando's, opstelling en screenshots staan sinds 26/11/2026 in PB-10. Nog aan te vullen: templateconfiguratie en `certipy find`, tabblad Configure van Entra CBA (factoren en mapping), stand van de Conditional Access-policy (Report-only of On), sign-in log van de aanmelding in de cloud, en de aanvraag herhalen met een gewone domeingebruiker | Pad D |
 | 6 | SAML: beslissing analyse of test-SP | Team |
 | 7 | Duur van de wachtwoordblokkade (smart lockout) | Pad B |
 | 8 | Exacte namen van de policies voor het platform en de toestelregistratie controleren in de tenant | Pad B |
