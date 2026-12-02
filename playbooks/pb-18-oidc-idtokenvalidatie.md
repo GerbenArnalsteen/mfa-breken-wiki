@@ -114,6 +114,19 @@ De redenen komen uit [`resultaten_harnas.json`]({{ '/assets/oidc/resultaten_harn
 - **ID-token en access-token zijn niet uitwisselbaar.** Het ID-token is een bewijs van aanmelding voor de applicatie, geen sleutel voor een API. Het access-token is bedoeld voor de API en niet voor de applicatie.
 - **Admin-consent als verdediging.** Bij de eerste aanmelding vroeg Entra om admin-consent, omdat gebruikerstoestemming in de tenant uitstaat. Een gebruiker kan dus niet zelf een applicatie toestemming geven. Dat is de verdediging tegen consent phishing uit het testplan voor OAuth (3.5).
 
+## Verdediging
+
+| Aanval | Tegenmaatregel | Blokkeert? | Status |
+|---|---|---|---|
+| Vervalst token, `alg: none` | Een beproefde OIDC-bibliotheek met handtekeningcontrole; alleen `RS256` toelaten | Ja | Getest (gevallen 2 en 3) |
+| Verkeerde `aud` of `iss`, verlopen token | Validatie van de claims `aud`, `iss` en `exp` aan | Ja | Getest (gevallen 4 tot 6) |
+| Hergebruik of injectie van een token | `nonce` en `state` controleren; PKCE | Ja | `nonce` getest (gevallen 7 en 8); `state` en PKCE niet getest |
+| Verwarring tussen ID-token en access-token | Alleen het ID-token gebruiken als identiteitsbewijs, het access-token alleen voor de API | Ja | Getest (4.6) |
+| Open redirect, code-injectie | Exacte redirect-URI zonder wildcards; PKCE | Ja | Analyse; niet getest (OAuth-testplan 3.6) |
+| Consent phishing | Gebruikerstoestemming beperken, zodat admin-consent nodig is | Ja | In de tenant al actief; de aanval zelf is niet getest |
+
+**De kern: een beproefde OIDC-bibliotheek gebruiken met alle validatie aan, en de controle van het token niet zelf verzinnen.** De kolom van de zwakke RP in de matrix toont wat er misgaat zodra de controles wegvallen.
+
 ## Kanttekeningen
 
 - **De zwakke RP aanvaardt alles omdat ze zo gebouwd is.** In de zwakke stand slaat de validator elke controle over. De matrix toont dus wat het gevolg is van ontbrekende validatie, niet dat een bestaande applicatie of bibliotheek die fout maakt.

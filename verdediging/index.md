@@ -47,6 +47,8 @@ De opdracht vraagt per MFA-methode welke aanvallen de verdedigingen blokkeren. D
 | Passkey in Authenticator, hardware dongle | Mislukt door domain binding; slaagt wel via een terugval op SMS of push als die toegelaten is | Browsersessie blijft ongebonden | Phishing-resistente MFA afdwingen sluit de terugval; Token Protection dekt browsersessies niet | **Getest** (Pad A en Pad C) |
 | CBA | Mislukt: de flow breekt op `certauth`, het clientcertificaat kan niet door de proxy | Vervalst certificaat telt als MFA | PKI-hardening (sectie 4.1) | **Getest** (Pad A voor AiTM, Pad D voor ESC1) |
 
+Voor de passkeys staat de verdediging per aanval uitgewerkt bij [Pad C]({{ '/paden/pad-c/' | relative_url }}#verdediging-per-aanval).
+
 Eén beperking geldt voor alle methoden: Token Protection zoals wij het testten, dekt desktop- en mobiele apps op Windows voor een beperkt aantal resources. Een sessiecookie die een proxy uit een browser steelt, valt daarbuiten.
 
 ## 8.7 Verdediging tegen AiTM

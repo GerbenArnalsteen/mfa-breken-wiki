@@ -45,6 +45,7 @@ Passkeys binden de privésleutel aan het echte domein. Een proxy met een nagemaa
 | Proximity-mechanismen uitschrijven (USB, BLE, NFC) | Aan te vullen |
 | Evilginx-demo met Pad A: video's en cookie-replay koppelen | Aan te vullen |
 | Video's van Pad C gekoppeld op de pagina Demo's | Klaar (02/12) |
+| Verdediging per aanval | Klaar (02/12) |
 | Protocoltest OIDC: validatie van het ID-token | Klaar (02/12), zie [PB-18]({{ '/playbooks/pb-18-oidc-idtokenvalidatie/' | relative_url }}) |
 
 ## Protocoltest OIDC
@@ -100,6 +101,25 @@ De relaying-analyse voor Bluetooth staat in [PB-16]({{ '/playbooks/pb-16-authent
 | Inzetbaarheid | Elke pc met USB | Vereist Android 14+ of iOS 17+ | Vereist een beheerd of joined toestel met TPM |
 | Bijkomend risico | Oudere firmware (CTAP 2.0), niet te updaten; geen extra phishbare methode | De app voegt automatisch een phishbare push-methode toe | Gebonden aan één toestel; een gecompromitteerd toestel is niet beschermd |
 | Quantum | Minpunt: asymmetrische handtekening, kwetsbaar voor Shor | Minpunt | Minpunt |
+
+## Verdediging per aanval
+
+Per aanval de tegenmaatregel en of die de aanval blokkeert. "Gedeeltelijk" betekent dat de maatregel de drempel verhoogt of de schade beperkt, zonder de aanval uit te sluiten. De passkey beschermt de authenticatie; verschillende restrisico's liggen na de aanmelding of bij de organisatie.
+
+| Aanval | Tegenmaatregel | Blokkeert? | Status |
+|---|---|---|---|
+| AiTM of phishing tegen de passkey | Domain binding, ingebouwd in FIDO2/WebAuthn | **Ja** | Getest: `0x2E` ([PB-15]({{ '/playbooks/pb-15-yubikey-passkey/' | relative_url }})) en de aanmelding via Evilginx loopt vast ([PB-16]({{ '/playbooks/pb-16-authenticator-passkey/' | relative_url }})) |
+| Downgrade naar SMS of push | Conditional Access-authentication strength "phishing-resistant MFA" | **Ja**: de zwakke methoden vallen weg als alternatief | Analyse; de downgrade zelf is getest, de policy niet |
+| Een niet-vertrouwde authenticator registreren | Passkey-policy met key restrictions (lijst van toegelaten AAGUID's) en attestation | Grotendeels: alleen goedgekeurde modellen | Analyse; in de geteste tenant stonden beide uit |
+| USB-relay op afstand (USB-over-IP) | User Presence (aanraking) en een device-bound sleutel; de aanval vereist een gecompromitteerd toestel en de PIN | Gedeeltelijk: geen onbemande aanval meer | Analyse; aanraking getest |
+| BLE-relay tegen de Authenticator-passkey | Proximity (BLE-bereik), aangevuld met device compliance of Conditional Access | Gedeeltelijk: binnen BLE-bereik blijft het risico, er is geen afstandsdrempel | Bereik getest (15 m geslaagd, 30 tot 40 m mislukt); relay niet getest |
+| Diefstal van de sessiecookie of de PRT na de aanmelding | Token Protection, Continuous Access Evaluation, korte sessies, sign-in frequency, device compliance | Gedeeltelijk: de passkey zelf dekt dit niet | Token Protection getest door Pad B ([PB-05]({{ '/playbooks/pb-05-token-protection/' | relative_url }}), [PB-06]({{ '/playbooks/pb-06-platform-policy/' | relative_url }})); de rest is analyse |
+| Policywijziging door een andere beheerder | Scoping per groep, change control, audit- en monitoringlogs | Organisatorisch, geen technische maatregel | Het probleem is vastgesteld (B-TEN-01); de maatregel is analyse |
+| Quantum (ES256, ECDSA P-256) | Migratie naar post-quantum handtekeningen (ML-DSA) zodra beschikbaar | Toekomstig: nog niet beschikbaar in hardware | Analyse |
+
+**Token binding testen.** De opdracht vraagt token binding niet alleen te beschrijven maar ook te testen. Dat hoort bij het tokenwerk van Pad B, dat Token Protection getest heeft: deels te omzeilen ([PB-05]({{ '/playbooks/pb-05-token-protection/' | relative_url }})), en gesloten met een policy die onbekende platformen blokkeert ([PB-06]({{ '/playbooks/pb-06-platform-policy/' | relative_url }})). Token binding koppelt een token aan de sleutel van één toestel, zodat een gestolen token op een andere machine niet bruikbaar is. Voor Pad C is dat de verdediging tegen het risico dat overblijft na een geldige aanmelding met een passkey. Eén voorbehoud uit de tests van Pad B: Token Protection dekte geen browsersessies, dus tegen een gestolen sessiecookie is het niet aangetoond.
+
+**De sterkste losse verdediging voor alle drie de passkeys is een authentication strength "phishing-resistant MFA".** Die neemt de downgrade weg, zodat een account scoort als de passkey zelf en niet als zijn zwakste terugval (sectie 10.4 van de scorekaart). Bescherming van de sessie en de migratie naar post-quantum dekken de twee risico's die dan overblijven: tokendiefstal na de aanmelding, en quantum.
 
 ## Bevindingen
 
