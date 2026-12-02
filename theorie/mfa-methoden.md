@@ -33,7 +33,7 @@ Elke methode krijgt een score op 10, opgebouwd uit de vier criteria die de opdra
 De scores gelden voor de standaardconfiguratie zonder de verdedigingen uit hoofdstuk 8. Het tokenrisico is voor bijna alle methoden gelijk: na de aanmelding ontstaat een sessie die zonder Token Protection niet aan het toestel gebonden is.
 
 {: .todo }
-> De scores voor de methoden van Pad A en Pad C zijn voorlopig. Ze steunen op analyse en moeten bevestigd of bijgesteld worden zodra de demo's zijn uitgevoerd.
+> De scores voor de methoden van Pad A zijn voorlopig. Ze steunen op analyse en moeten bevestigd of bijgesteld worden zodra de demo's zijn uitgevoerd. De passkey-methoden van Pad C zijn getest; Pad C stelt daarvoor andere scores voor (zie [Pad C]({{ '/paden/pad-c/' | relative_url }})).
 
 ## 6.3 MFA met SMS
 
@@ -134,6 +134,9 @@ De scores gelden voor de standaardconfiguratie zonder de verdedigingen uit hoofd
 | PRT gebruiken via BrowserCore | Geslaagd: token voor Exchange Online en Intune MDM | 5.4.2 |
 | Dezelfde aanval met Token Protection | Geblokkeerd (foutcode 530084) | 8.2 |
 | PIN raden | TPM vergrendelt na 31 pogingen, daarna één per 10 minuten | 7 |
+| WHFB als passkey op een ander domein (webauthn.io) | Niet aangeboden: Windows vraagt een USB-beveiligingssleutel | [PB-17]({{ '/playbooks/pb-17-whfb-passkey/' | relative_url }}) |
+
+De laatste test is van Pad C (26/11/2026), op dezelfde VM. Aanmelden vereist een lokaal Hello-gebaar op het toestel zelf, zonder QR-code, Bluetooth of tweede toestel. Omdat de sleutel de TPM niet verlaat, is ze niet te relayen naar een ander toestel.
 
 **Verdediging.** Token Protection stopt de BrowserCore-aanval voor de beschermde resources. Wachtwoord-aanmelding uitschakelen voorkomt dat het wachtwoord als zwakkere zijdeur blijft bestaan. Lokale beheerdersrechten beperken neemt de uitgangspositie van de aanval weg.
 
@@ -149,16 +152,28 @@ De scores gelden voor de standaardconfiguratie zonder de verdedigingen uit hoofd
 
 **Proximity check.** Bij cross-device aanmelding scant de gebruiker een QR-code. Het hybride transport gebruikt daarna Bluetooth Low Energy om te bevestigen dat pc en telefoon fysiek dicht bij elkaar zijn. Dat moet relaying over het internet tegenhouden. Een waarschuwing uit de literatuur: in 2025 claimde Expel een geslaagde relay in de PoisonSeed-campagne en trok die claim later in, omdat de proximity-check wel degelijk had standgehouden. Een proxy kan een QR-code doorsturen zonder dat de Bluetooth-controle omzeild is.
 
-**Aanval en demo (Pad C) — Aan te vullen.**
+**Aanval en demo (Pad C) — Getest.** Uitgevoerd op 25 en 26/11/2026 met een iPhone 15 en Microsoft Authenticator; details in [PB-16]({{ '/playbooks/pb-16-authenticator-passkey/' | relative_url }}).
 
-{: .todo }
-> Door de eigenaar van Pad C: (1) AiTM-poging tegen de passkey en het exacte punt waar de flow afbreekt; (2) de proximity-test met de toestellen bewust ver uit elkaar of afgeschermd, en of de aanmelding dan nog slaagt; (3) wat niet lukte en wat theoretisch mogelijk zou moeten zijn.
+| Test | Resultaat |
+|---|---|
+| Aanmelden met de telefoon naast de laptop | Geslaagd |
+| Bluetooth uit op de laptop | Geblokkeerd: Windows toont geen QR-code |
+| QR-code doorgestuurd, telefoon op 15 m achter 2 muren | Geslaagd: nog binnen BLE-bereik |
+| QR-code doorgestuurd, telefoon op 30 tot 40 m | Mislukt: geen aanmelding |
+| Passkey gebruiken op een ander domein (webauthn.io) | De telefoon biedt de passkey niet aan |
+| AiTM-proxy (Evilginx, met Pad A) | Passkey-account: de aanmelding loopt vast. Accounts met alleen SMS of push: sessiecookie buitgemaakt |
+
+De proximity check wordt dus afgedwongen, maar "nabijheid" betekent BLE-bereik en geen vaste afstand: een aanvaller in hetzelfde gebouw volstaat. De domain binding houdt stand tot in een echte AiTM-test.
+
+Wat niet lukte of niet getest is: een passkey registreren op Android 13 (externe passkey-providers bestaan pas vanaf Android 14 en iOS 17), en een relay van het Bluetooth-signaal met hardware bij het slachtoffer (theoretisch mogelijk, niet getest).
+
+**Bijkomend risico.** Het account toevoegen in Authenticator registreert automatisch push-MFA. Zonder een policy die phishing-resistente MFA afdwingt, kan een proxy het slachtoffer naar die zwakkere methode sturen.
 
 **Verdediging.** Attestation afdwingen zodat alleen goedgekeurde authenticators toegelaten worden; terugvalmethoden beperken.
 
 **Quantum.** Asymmetrisch (ECDSA P-256): vandaag veilig, minpunt richting Q-day.
 
-**Score: 7,5/10 (voorlopig).** Phishing-resistance 4. Binding 2,5: toestelgebonden, maar op een telefoon die een groter aanvalsoppervlak heeft dan een speciale chip, en met een draadloos kanaal bij cross-device gebruik. Tokenrisico 1. Quantum 0.
+**Score: 7,5/10.** Phishing-resistance 4. Binding 2,5: toestelgebonden, maar op een telefoon die een groter aanvalsoppervlak heeft dan een speciale chip, en met een draadloos kanaal bij cross-device gebruik. Tokenrisico 1. Quantum 0. Pad C stelt 8 voor volgens eigen criteria (zie [Pad C]({{ '/paden/pad-c/' | relative_url }})).
 
 ## 6.10 Passkey met hardware dongle
 
@@ -166,13 +181,21 @@ De scores gelden voor de standaardconfiguratie zonder de verdedigingen uit hoofd
 
 **Domain binding en relaying.** De sleutel weigert te tekenen voor een verkeerde origin. Voor relaying zou een aanvaller het USB- of NFC-verkeer tussen de sleutel en een pc op afstand moeten doorsturen. Zelfs als dat lukt, tekent de sleutel alleen voor het domein dat de browser doorgeeft, en is een fysieke aanraking nodig.
 
-**Aanval en demo (Pad C) — Aan te vullen.**
+**Aanval en demo (Pad C) — Getest.** Uitgevoerd op 25/11/2026 met een YubiKey 5 NFC (firmware 5.1.2) en eigen scripts op python-fido2; details in [PB-15]({{ '/playbooks/pb-15-yubikey-passkey/' | relative_url }}).
 
-{: .todo }
-> Door de eigenaar van Pad C: (1) AiTM-poging tegen de dongle en het faalpunt; (2) het relay-onderzoek: is een poging gedaan, waar liep ze vast, wat zou theoretisch nog kunnen; (3) screenshots of video.
+| Test | Resultaat |
+|---|---|
+| Credential aanmaken zonder de knop aan te raken | Afgebroken na 8 s (`0x2D CTAP2_ERR_KEEPALIVE_CANCEL`), geen credential |
+| Credential aanmaken met aanraking | Geslaagd; UP- en UV-vlag gezet |
+| Aanmelden via een namaakdomein | Geweigerd (`0x2E CTAP2_ERR_NO_CREDENTIALS`), ook na een aanraking |
+| Aanmelden via het echte domein | Geslaagd; rpIdHash = SHA-256 van het echte domein |
+
+De test loopt op CTAP2-niveau, rechtstreeks tegen de sleutel en zonder Entra-tenant. De bevestiging in een echte browserflow is de Evilginx-test bij de Authenticator-passkey (6.9).
+
+**Relay-onderzoek.** Er is geen relay uitgevoerd; de vraag is geanalyseerd. Een AiTM-proxy krijgt geen bruikbare handtekening. Het USB-toestel zelf doorsturen (USB-over-IP) kan technisch wel, en Windows doet het zelfs legitiem bij RDP, maar het vereist code-uitvoering op de computer van het slachtoffer en per aanmelding een aanraking en de PIN. De aanraking bewijst aanwezigheid, geen afstand. De volledige analyse staat bij [Pad C]({{ '/paden/pad-c/' | relative_url }}).
 
 **Verdediging.** PIN op de sleutel verplichten tegen verlies of diefstal; attestation afdwingen.
 
 **Quantum.** Asymmetrisch: de huidige generatie sleutels verdient het minpunt.
 
-**Score: 8/10 (voorlopig).** Phishing-resistance 4: de referentie voor phishing-resistente MFA. Binding 3: sleutel in een speciale chip, niet exporteerbaar, fysieke aanwezigheid vereist. Tokenrisico 1: de browsersessie na aanmelding is niet gebonden. Quantum 0.
+**Score: 8/10.** Phishing-resistance 4: de referentie voor phishing-resistente MFA. Binding 3: sleutel in een speciale chip, niet exporteerbaar, fysieke aanwezigheid vereist. Tokenrisico 1: de browsersessie na aanmelding is niet gebonden. Quantum 0. Pad C stelt 9 voor volgens eigen criteria (zie [Pad C]({{ '/paden/pad-c/' | relative_url }})).

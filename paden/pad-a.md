@@ -39,6 +39,9 @@ Eén proxy dekt vier factoren; we wisselen alleen van testaccount.
 
 ## Resultaten
 
+{: .note }
+> Eerste resultaat, gemeld door Pad C (26/11/2026): via de Evilginx-proxy leidden SMS en push op de accounts `12-leerling01` en `12-leerling02` tot een buitgemaakte, herbruikbare sessiecookie. Op een account met een passkey liep de aanmelding via dezelfde proxy vast. Zie [PB-16]({{ '/playbooks/pb-16-authenticator-passkey/' | relative_url }}) (test D3). De uitwerking per methode hieronder ontbreekt nog.
+
 {: .todo }
 > Door de eigenaar van dit pad: per aanval de startcondities, de stappen, het resultaat (gelukt of mislukt) en het bewijs. Gebruik het [playbook-sjabloon]({{ '/playbooks/sjabloon/' | relative_url }}).
 

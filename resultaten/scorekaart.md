@@ -15,7 +15,7 @@ Elke MFA-methode krijgt een score op 10. Hoe hoger, hoe moeilijker de methode te
 - **De configuratie telt even zwaar als de methode.** CBA zakt van 7 naar 3 door één fout in een certificaattemplate.
 
 {: .todo }
-> Alleen de scores met het label **Getest** steunen op een uitgevoerde aanval. **Voorlopig** (Pad A en Pad C) en **Analyse** steunen op redenering en moeten bevestigd of bijgesteld worden zodra de demo's zijn uitgevoerd.
+> Alleen de scores met het label **Getest** steunen op een uitgevoerde aanval. **Voorlopig** (Pad A) en **Analyse** steunen op redenering en moeten bevestigd of bijgesteld worden zodra de demo's zijn uitgevoerd.
 
 ## Overzicht
 
@@ -54,13 +54,13 @@ Elke balk is 10 punten breed. De kleuren tonen waar de punten vandaan komen; het
 <div class="sk-detail">Phishing-resistance 4/4 · Binding 3/3 · Tokenrisico 1/2 · Quantum 0/1</div>
 </div>
 <div class="sk-row">
-<div class="sk-name">Hardware dongle <span class="sk-status sk-st-voorlopig">Voorlopig</span></div>
+<div class="sk-name">Hardware dongle <span class="sk-status sk-st-getest">Getest</span></div>
 <div class="sk-bar" role="img" aria-label="Hardware dongle: 8 op 10. Phishing-resistance 4/4 · Binding 3/3 · Tokenrisico 1/2 · Quantum 0/1"><span class="sk-seg sk-ph" style="width:40%" title="Phishing-resistance: 4 van 4"></span><span class="sk-seg sk-bi" style="width:30%" title="Binding: 3 van 3"></span><span class="sk-seg sk-to" style="width:10%" title="Tokenrisico: 1 van 2"></span></div>
 <div class="sk-total">8<span class="sk-of">/10</span></div>
 <div class="sk-detail">Phishing-resistance 4/4 · Binding 3/3 · Tokenrisico 1/2 · Quantum 0/1</div>
 </div>
 <div class="sk-row">
-<div class="sk-name">Passkey in Authenticator <span class="sk-status sk-st-voorlopig">Voorlopig</span></div>
+<div class="sk-name">Passkey in Authenticator <span class="sk-status sk-st-getest">Getest</span></div>
 <div class="sk-bar" role="img" aria-label="Passkey in Authenticator: 7,5 op 10. Phishing-resistance 4/4 · Binding 2,5/3 · Tokenrisico 1/2 · Quantum 0/1"><span class="sk-seg sk-ph" style="width:40%" title="Phishing-resistance: 4 van 4"></span><span class="sk-seg sk-bi" style="width:25%" title="Binding: 2,5 van 3"></span><span class="sk-seg sk-to" style="width:10%" title="Tokenrisico: 1 van 2"></span></div>
 <div class="sk-total">7,5<span class="sk-of">/10</span></div>
 <div class="sk-detail">Phishing-resistance 4/4 · Binding 2,5/3 · Tokenrisico 1/2 · Quantum 0/1</div>
@@ -132,14 +132,17 @@ Gesorteerd van sterk naar zwak.
 
 | MFA-methode | Score | Aanval geblokkeerd? | Primaire bevinding | Quantum | Onderbouwing | Status |
 |---|---|---|---|---|---|---|
-| WHFB | **8** | Deels: extractie ja, gebruik pas met Token Protection | Sleutels niet te exporteren; token wel te gebruiken via BrowserCore | Nee | 6.8, 5.4, 7 | Getest |
-| Hardware dongle | **8** | Ja (te bevestigen) | Domain binding en fysieke aanwezigheid | Nee | 6.10 | Voorlopig |
-| Passkey in Authenticator | **7,5** | Ja (te bevestigen) | Domain binding stopt AiTM | Nee | 6.9 | Voorlopig |
+| WHFB | **8** | Deels: extractie ja, gebruik pas met Token Protection | Sleutels niet te exporteren; token wel te gebruiken via BrowserCore | Nee | 6.8, 5.4, 7, [PB-17]({{ '/playbooks/pb-17-whfb-passkey/' | relative_url }}) | Getest |
+| Hardware dongle | **8** | Ja | Domain binding houdt stand (`0x2E` onder het namaakdomein); aanraking vereist | Nee | 6.10, [PB-15]({{ '/playbooks/pb-15-yubikey-passkey/' | relative_url }}) | Getest |
+| Passkey in Authenticator | **7,5** | Ja | Domain binding stopt AiTM (aanmelding via Evilginx loopt vast); proximity geldt binnen BLE-bereik | Nee | 6.9, [PB-16]({{ '/playbooks/pb-16-authenticator-passkey/' | relative_url }}) | Getest |
 | Passwordless phone sign-in | **4,5** | Nee | Geen wachtwoord, wel door te sturen | Nee | 6.7 | Voorlopig |
 | Authenticator-push | **4** | Nee | Number matching stopt fatigue, geen proxy | Gedeeltelijk | 6.6 | Voorlopig |
 | Hardware-OTP | **3,5** | Nee | Code is door te sturen; seed beschermd | Ja | 6.5 | Voorlopig |
 | Software-OTP | **3** | Nee | Code is door te sturen; seed kopieerbaar | Ja | 6.4 | Voorlopig |
 | SMS | **2** | Nee | Code is door te sturen; SIM-swap mogelijk | N.v.t. | 6.3 | Voorlopig |
+
+{: .todo }
+> Pad C heeft de drie passkey-methoden getest en stelt op basis van eigen criteria andere scores voor: YubiKey 9, Authenticator-passkey 8 en WHFB 9 (zie [Pad C]({{ '/paden/pad-c/' | relative_url }})). In het model van deze scorekaart is een 9 niet haalbaar zolang tokenrisico en quantum elk een punt kosten. Het team moet beslissen of het model of de scores worden aangepast; tot dan staan hier de scores volgens het gezamenlijke model.
 
 ## 10.2 Scorekaart voor certificate-based authentication
 
@@ -171,4 +174,4 @@ Dezelfde cijfers als in het overzicht, per criterium.
 
 - **Er is een scherpe grens tussen 4,5 en 7.** Aan de ene kant staan de methoden met een deelbaar geheim of een goedkeuring, aan de andere kant de methoden met een domeingebonden sleutel. Het verschil zit bijna volledig in phishing-resistance en binding.
 - **Geen enkele methode haalt 10.** De sterkste methoden verliezen een punt op tokenrisico, omdat de sessie na de aanmelding zonder extra policy niet gebonden is, en een punt op quantum.
-- **Configuratie weegt zwaarder dan de methode.** CBA zakt van 7 naar 3 door één fout in een template. WHFB zou stijgen met Token Protection en zonder wachtwoord-terugval.
+- **Configuratie weegt zwaarder dan de methode.** CBA zakt van 7 naar 3 door één fout in een template. WHFB zou stijgen met Token Protection en zonder wachtwoord-terugval. Hetzelfde geldt voor passkeys: in de geteste tenant was een account met een passkey toch aan te vallen via een terugval op SMS of push ([PB-16]({{ '/playbooks/pb-16-authenticator-passkey/' | relative_url }})).

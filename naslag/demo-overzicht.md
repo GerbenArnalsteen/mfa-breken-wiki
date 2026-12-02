@@ -22,8 +22,9 @@ parent: "Naslag"
 | 12 | AiTM tegen software-OTP | A | Aan te vullen | Evilginx3 | Aan te vullen | 6.4 |
 | 13 | AiTM tegen hardware-OTP | A | Aan te vullen | Evilginx3 | Aan te vullen | 6.5 |
 | 14 | AiTM tegen push | A | Aan te vullen | Evilginx3 | Aan te vullen | 6.6 |
-| 15 | Passkey in Authenticator: AiTM en proximity | C | Aan te vullen | python-fido2, Wireshark | Aan te vullen | 6.9 |
-| 16 | Hardware dongle: AiTM en relaying | C | Aan te vullen | python-fido2, Wireshark | Aan te vullen | 6.10 |
+| 15 | Passkey in Authenticator: proximity over BLE, ander domein en AiTM | C | iPhone 15, geen CA-policy van toepassing | Authenticator, webauthn.io, Evilginx3 | Proximity afgedwongen binnen BLE-bereik; domain binding houdt stand | 6.9, [PB-16]({{ '/playbooks/pb-16-authenticator-passkey/' | relative_url }}) |
+| 16 | Hardware dongle: aanraking en domain binding | C | YubiKey 5 NFC, CTAP2-niveau, geen tenant | python-fido2 | Geen credential zonder aanraking; geweigerd onder het namaakdomein | 6.10, [PB-15]({{ '/playbooks/pb-15-yubikey-passkey/' | relative_url }}) |
+| 17 | WHFB als passkey: proximity en domain binding | C | Victim-VM van Pad B, `28_tu_whbf` | `Get-Tpm`, webauthn.io | Niet aangeboden op een ander domein | 6.8, [PB-17]({{ '/playbooks/pb-17-whfb-passkey/' | relative_url }}) |
 
 {: .todo }
-> De opdracht vraagt per MFA-methode een schermopname of live-demo. Van de demo's van Pad B bestaan alleen screenshots; schermopnames moeten nog gemaakt worden. Vul per demo de bestandsnaam van de video in.
+> De opdracht vraagt per MFA-methode een schermopname of live-demo. De video's staan per pad op de pagina [Demo's]({{ '/demos/' | relative_url }}). De 10 video's van Pad C staan erop; van de demo's van Pad B en Pad D bestaan alleen screenshots, schermopnames moeten nog gemaakt worden.

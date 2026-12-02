@@ -39,7 +39,7 @@ De opdracht vraagt per MFA-methode welke aanvallen de verdedigingen blokkeren. D
 | SMS, software-OTP, hardware-OTP, push | Slaagt | Te stelen via de proxy | Phishing-resistente MFA afdwingen; Token Protection voor ondersteunde apps | Aan te vullen (Pad A) |
 | Passwordless phone sign-in | Slaagt | Te stelen via de proxy | Zoals hierboven | Aan te vullen |
 | WHFB | Mislukt: geen deelbaar geheim | Bruikbaar token via BrowserCore | Token Protection blokkeert BrowserCore | **Getest** |
-| Passkey in Authenticator, hardware dongle | Mislukt door domain binding | Browsersessie blijft ongebonden | Token Protection dekt browsersessies niet | Aan te vullen (Pad C) |
+| Passkey in Authenticator, hardware dongle | Mislukt door domain binding; slaagt wel via een terugval op SMS of push als die toegelaten is | Browsersessie blijft ongebonden | Phishing-resistente MFA afdwingen sluit de terugval; Token Protection dekt browsersessies niet | **Getest** (Pad C) |
 | CBA | Mislukt: geen deelbaar geheim | Vervalst certificaat telt als MFA | PKI-hardening (sectie 4.1) | Getest (Pad D) |
 
 Eén beperking geldt voor alle methoden: Token Protection zoals wij het testten, dekt desktop- en mobiele apps op Windows voor een beperkt aantal resources. Een sessiecookie die een proxy uit een browser steelt, valt daarbuiten.

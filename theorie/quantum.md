@@ -38,3 +38,5 @@ Voor authenticatie geldt een nuance. Bij versleuteling kan een aanvaller vandaag
 ## 9.3 Wat dit betekent voor de score
 
 De methoden die vandaag het sterkst zijn, zijn precies de methoden die op asymmetrische cryptografie steunen. OTP is quantumrobuust maar vandaag al te phishen. In ons scoremodel weegt quantum daarom voor één punt: genoeg om het verschil zichtbaar te maken, niet genoeg om een vandaag onveilige methode boven een vandaag veilige te plaatsen. De FIDO Alliance werkt aan post-quantumvarianten; tot die uitgerold zijn, krijgen alle passkeys het minpunt dat de opdracht vraagt.
+
+Voor de hardware uit onze tests betekent dat vervanging op termijn: de geteste YubiKey (firmware 5.1.2) ondersteunt geen post-quantumalgoritme en de firmware is niet te updaten. De privésleutel zit in hardware en verlaat die niet, maar de publieke sleutel is bekend bij de Relying Party, en daaruit zou een aanvaller met Shor de privésleutel kunnen afleiden. Het minpunt is geen reden om terug te vallen op een zwakke methode: SMS en OTP hebben geen last van Shor, maar zijn vandaag al te phishen.

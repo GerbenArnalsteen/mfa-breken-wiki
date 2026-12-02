@@ -8,31 +8,166 @@ parent: "De vier paden"
 
 | | |
 |---|---|
-| **Kernvraag** | Houdt de proximity-check stand, of is relaying mogelijk? |
-| **Dekt** | Passkey in Microsoft Authenticator, passkey met hardware dongle |
-| **Opstelling** | Fysieke toestellen op de host (geen VM): YubiKey, smartphone; python-fido2 en Wireshark |
-| **Status** | Aan te vullen |
+| **Kernvraag** | Houdt de proximity-check stand, of is relaying mogelijk? En werkt een passkey alleen voor het echte domein? |
+| **Dekt** | Passkey met hardware dongle (YubiKey), passkey in Microsoft Authenticator, WHFB als passkey |
+| **Opstelling** | Fysieke toestellen op de host (geen VM): YubiKey 5 NFC, iPhone 15, Windows 11-laptop; python-fido2. Voor WHFB: de victim-VM van Pad B |
+| **Status** | Getest — 25 en 26/11/2026; screenshots, scripts en uitvoer staan in de playbooks, video's op de pagina [Demo's]({{ '/demos/' | relative_url }}) |
 
 ## Wat dit pad onderzoekt
 
-Passkeys binden de privésleutel aan het echte domein. Een proxy met een nagemaakte pagina krijgt geen geldige assertion. Dit pad onderzoekt een andere vector: kan de fysieke aanwezigheid van de sleutel of het toestel geveinsd of doorgestuurd worden?
+Passkeys binden de privésleutel aan het echte domein. Een proxy met een nagemaakte pagina krijgt geen geldige assertion. Dit pad onderzoekt per methode twee vragen:
 
-| Sub-scenario | Technologie | Vraag |
-|---|---|---|
-| Passkey in Authenticator, cross-device | QR-code en Bluetooth Low Energy (hybride transport) | Is de proximity-check af te dwingen, of is de handshake door te sturen? |
-| Hardware dongle | USB en NFC | Is het signaal van de sleutel te relayen naar een lezer op afstand? |
+- **Proximity check.** Kan de fysieke aanwezigheid van de sleutel of het toestel geveinsd of doorgestuurd worden?
+- **Domain binding.** Weigert de passkey echt te tekenen voor een ander domein?
+
+## Resultaat in één tabel
+
+| Methode | Proximity | Domain binding | Playbook |
+|---|---|---|---|
+| YubiKey (USB) | **Afgedwongen**: zonder aanraking geen credential (`0x2D`). Bewijst aanwezigheid, geen afstand | **Houdt stand**: geweigerd onder het namaakdomein (`0x2E`), geslaagd onder het echte | [PB-15]({{ '/playbooks/pb-15-yubikey-passkey/' | relative_url }}) |
+| Passkey in Authenticator (hybrid/BLE) | **Afgedwongen**, maar ruim: geslaagd op 15 m achter 2 muren, mislukt op 30 tot 40 m | **Houdt stand**: niet aangeboden op een ander domein; aanmelding via Evilginx loopt vast | [PB-16]({{ '/playbooks/pb-16-authenticator-passkey/' | relative_url }}) |
+| WHFB (platform/TPM) | **Sterkst**: sleutel in de TPM, lokaal gebaar, niet verplaatsbaar | **Houdt stand**: niet aangeboden op een ander domein | [PB-17]({{ '/playbooks/pb-17-whfb-passkey/' | relative_url }}) |
+
+**Geen enkele passkey is gephisht.** Wat wel lukte, lag telkens naast de passkey: een aanvaller binnen Bluetooth-bereik, een terugval op SMS of push, of het token na de aanmelding.
+
+## Stand van zaken
+
+| Onderdeel | Status |
+|---|---|
+| CTAP2-analyse van de YubiKey (GetInfo, AAGUID, vlaggen) | Klaar |
+| Proximity check YubiKey (User Presence) | Klaar (25/11) |
+| Domain binding YubiKey (rpIdHash) | Klaar (25/11) |
+| Relaying-analyse USB | Klaar (25/11), analyse; RDP-demo optioneel |
+| Passkey in Authenticator: proximity, domain binding en Evilginx-test | Klaar (26/11) |
+| WHFB als passkey: proximity en domain binding | Klaar (26/11), op de VM van Pad B |
+| Quantumbestendigheid | Klaar (26/11), zie [Quantumbestendigheid]({{ '/theorie/quantum/' | relative_url }}) |
+| Scorevoorstel per methode | Klaar (26/11), nog samen te voegen met de gezamenlijke scorekaart |
+| Proximity-mechanismen uitschrijven (USB, BLE, NFC) | Aan te vullen |
+| Evilginx-demo met Pad A: video's en cookie-replay koppelen | Aan te vullen |
+| Video's van Pad C gekoppeld op de pagina Demo's | Klaar (02/12) |
 
 ## Waarom geen VM
 
-USB- en NFC-doorgifte naar een gast-VM werkt niet betrouwbaar voor FIDO2. De tests draaien daarom op de host.
+USB- en NFC-doorgifte naar een gast-VM werkt niet betrouwbaar voor FIDO2. De tests met de YubiKey en de smartphone draaien daarom op de host. Alleen WHFB is op een VM getest, omdat daarvoor een Entra-joined toestel met TPM nodig is.
 
 ## Methodologische waarschuwing
 
-In 2025 claimde Expel een geslaagde relay in de PoisonSeed-campagne en trok die claim later in: de proximity-check had wel standgehouden. Een proxy kan een QR-code doorsturen zonder dat de Bluetooth-controle omzeild is. Bouw de test zo dat dit onderscheid hard is: plaats de toestellen bewust ver uit elkaar of afgeschermd, en meet of de aanmelding dan nog slaagt.
+In 2025 claimde Expel een geslaagde relay in de PoisonSeed-campagne en trok die claim later in: de proximity-check had wel standgehouden. Een proxy kan een QR-code doorsturen zonder dat de Bluetooth-controle omzeild is.
 
-## Resultaten
+Onze test is daarom zo opgezet dat dit onderscheid hard is: de QR-code is gefotografeerd en doorgestuurd, en de telefoon is bewust op afstand geplaatst. Op 15 m slaagde de aanmelding nog, op 30 tot 40 m niet meer (tests C1 en C2 in PB-16). Een doorgestuurde QR-code volstaat dus niet; Bluetooth-bereik is nodig.
+
+## Relaying-analyse: USB-dongle
+
+De opdracht vraagt of relaying mogelijk is bij een passkey op een hardware dongle. Kort: **de handtekening relayen naar een phishingdomein kan niet; het toestel zelf relayen kan wel, maar alleen met controle over de computer van het slachtoffer en met medewerking van het slachtoffer (aanraking en PIN).** Op dat punt is het geen phishing meer maar een gecompromitteerd toestel.
+
+Een passkey-aanmelding heeft drie schakels: authenticator (YubiKey) ↔ client (browser en besturingssysteem) ↔ Relying Party (Entra ID). Vier mechanismen beschermen die keten:
+
+| Mechanisme | Wat het afdwingt |
+|---|---|
+| User Presence (UP) | Er moet een mens bij het toestel zijn |
+| User Verification (UV) | Die mens moet de PIN kennen |
+| Domain binding | De handtekening geldt alleen voor de rpId die de client doorgeeft; de browser leidt die af uit de echte origin |
+| Origin in `clientDataJSON` | De Relying Party controleert in de ondertekende clientdata of de origin klopt |
+
+| Scenario | Hoe | Lukt het? | Wat houdt het tegen, of wat is nodig |
+|---|---|---|---|
+| A. AiTM-proxy (Evilginx) | Het slachtoffer meldt aan op het phishingdomein; de proxy stuurt alles door naar Entra | **Nee** (aangetoond) | De browser zet rpId = phishingdomein, de sleutel vindt geen credential (`0x2E`). Ook met een vervalste rpId zou de origin in `clientDataJSON` niet kloppen |
+| B. USB-relay op afstand (USB-over-IP: usbip, VirtualHere) | Malware op de pc van het slachtoffer stuurt de sleutel door naar de machine van de aanvaller, die aanmeldt op het echte domein | **Ja, onder voorwaarden** (analyse) | Domain binding helpt hier niet: de client van de aanvaller zit op de echte origin. Nodig: code-uitvoering op het toestel, een aanraking van het slachtoffer op een moment dat die er een verwacht, en de PIN (keylogger) |
+| C. Legitieme relay (WebAuthn-redirectie in RDP) | Windows stuurt WebAuthn-verzoeken van een RDP-sessie bewust door naar de lokale sleutel | **Ja, by design** (analyse) | Toont dat afstand op zich geen grens is bij USB-passkeys. De beveiliging rust op aanraking, PIN en binding, niet op nabijheid tot de browser |
+| D. NFC-relay | Een verborgen lezer (Proxmark, Chameleon) vangt een "tap" op en stuurt die door | **Theoretisch** | NFC heeft geen knop: aanwezigheid in het veld telt als UP. De aanvaller moet binnen enkele centimeters komen en heeft de PIN nodig. Domain binding blijft gelden. Bekend van betaalkaarten, voor FIDO2 vrijwel niet gedocumenteerd |
+| E. Downgrade | De proxy verbergt de passkey-optie en stuurt het slachtoffer naar SMS, OTP of push | **Ja, als een zwakkere methode actief is** (aangetoond in PB-16, D3) | Geen relay van de sleutel maar een omweg erlangs. Alleen te stoppen met een Conditional Access-authentication strength "phishing-resistant MFA" |
+| F. Sessie of token na de aanmelding | Na een geldige aanmelding worden de sessiecookie, de PRT of het refresh-token gestolen | **Ja** ([Pad B]({{ '/paden/pad-b/' | relative_url }})) | De passkey beschermt de authenticatie, niet de sessie daarna. Tegenmaatregel: Token Protection en korte sessies |
+
+**Conclusie.** Relaying is niet mogelijk in de vorm die MFA vandaag het vaakst breekt: een AiTM-proxy krijgt geen bruikbare handtekening. De proximity check (UP) bewijst aanwezigheid, niet afstand. Wie de computer van het slachtoffer controleert, kan de sleutel op afstand gebruiken, maar heeft per aanmelding een aanraking en de PIN nodig. Dat verschuift de aanval van phishing naar het compromitteren van het toestel, met een veel hogere drempel. De reële restrisico's liggen naast de sleutel: een downgrade naar een zwakkere methode, en diefstal van tokens na een geldige aanmelding.
+
+**Optionele demo.** Scenario's B en C zijn zonder malware te tonen: met RDP aanmelden op een tweede Windows-machine en daar een WebAuthn-aanmelding uitvoeren terwijl de YubiKey in de lokale laptop zit. De sleutel knippert lokaal, de aanmelding slaagt op afstand. Dit is nog niet uitgevoerd.
+
+De relaying-analyse voor Bluetooth staat in [PB-16]({{ '/playbooks/pb-16-authenticator-passkey/' | relative_url }}#relaying-via-ble).
+
+## De drie methoden vergeleken
+
+| Criterium | YubiKey 5 NFC (USB/NFC) | Authenticator-passkey (hybrid/BLE) | WHFB (platform/TPM) |
+|---|---|---|---|
+| Domain binding | Sterk, aangetoond | Sterk, aangetoond | Sterk, aangetoond |
+| Proximity en relay | Aanraking op het toestel; relay alleen na compromittering van de computer; geen afstandsmeting | BLE-bereik (tientallen meters, geen drempel); een aanvaller in het gebouw volstaat | Sterkst: sleutel in de TPM, lokaal gebaar, niet verplaatsbaar |
+| Device-bound | Ja (hardware) | Ja (in Authenticator, geen sync) | Ja (TPM) |
+| Tokenrisico na de aanmelding | Niet gedekt: de passkey beveiligt de authenticatie, niet de sessie daarna | Niet gedekt | Niet gedekt: de PRT blijft bruikbaar via BrowserCore |
+| Inzetbaarheid | Elke pc met USB | Vereist Android 14+ of iOS 17+ | Vereist een beheerd of joined toestel met TPM |
+| Bijkomend risico | Oudere firmware (CTAP 2.0), niet te updaten; geen extra phishbare methode | De app voegt automatisch een phishbare push-methode toe | Gebonden aan één toestel; een gecompromitteerd toestel is niet beschermd |
+| Quantum | Minpunt: asymmetrische handtekening, kwetsbaar voor Shor | Minpunt | Minpunt |
+
+## Bevindingen
+
+Het bevindingenlogboek van Pad C geeft elke bevinding een ID. De playbooks verwijzen ernaar.
+
+**YubiKey** ([PB-15]({{ '/playbooks/pb-15-yubikey-passkey/' | relative_url }}))
+
+| ID | Bevinding | Effect op de score |
+|---|---|---|
+| B-YK-01 | Proximity (UP) wordt afgedwongen: zonder aanraking geen credential (`0x2D`), met aanraking geslaagd | Positief |
+| B-YK-02 | UV = True: de handtekening bewijst aanwezigheid (aanraking) en kennis (PIN), twee factoren in één operatie | Positief |
+| B-YK-03 | Domain binding bevestigd: geweigerd onder het namaakdomein (`0x2E`), geslaagd onder het echte | Sterk positief |
+| B-YK-04 | Ook onder het namaakdomein vraagt de sleutel eerst een aanraking: stil aftasten van credentials kan niet | Positief |
+| B-YK-05 | UP meet geen afstand. Een relay via USB-over-IP of RDP kan technisch, maar vereist een gecompromitteerd toestel, een aanraking en de PIN | Neutraal |
+| B-YK-06 | Oude firmware (5.1.2, CTAP 2.0): geen PIN-tokens die aan een permissie of rpId gebonden zijn; niet te updaten | Klein minpunt |
+| B-YK-07 | ES256 (ECDSA P-256) is kwetsbaar voor Shor | Minpunt |
+
+**Passkey in Authenticator** ([PB-16]({{ '/playbooks/pb-16-authenticator-passkey/' | relative_url }}))
+
+| ID | Bevinding | Effect op de score |
+|---|---|---|
+| B-AUTH-01 | Niets wordt afgedwongen op het testaccount: geen Conditional Access, geen per-user MFA. Wachtwoord met SMS blijft een geldige aanmelding | Minpunt (configuratie) |
+| B-AUTH-02 | Downgrade mogelijk: naast de passkeys staan phishbare methoden op het account. Alleen een authentication strength "phishing-resistant MFA" blokkeert dat | Minpunt (configuratie) |
+| B-AUTH-03 | Het account toevoegen in Authenticator registreert automatisch push-MFA en maakt push de standaardmethode | Klein minpunt |
+| B-AUTH-04 | Android 13 kan geen Authenticator-passkey bewaren (vereist Android 14+, iOS 17+). Op oudere toestellen blijven gebruikers op push | Minpunt (inzetbaarheid) |
+| B-AUTH-05 | De app vroeg om toestelregistratie voor phone sign-in; bewust overgeslagen | Procesnotitie |
+| B-AUTH-06 | Phone sign-in en passkey zijn bij de registratie makkelijk te verwarren. Phone sign-in is niet aan het domein gebonden | Minpunt (gebruiksrisico) |
+| B-AUTH-07 | Elk extra toestel geeft een extra push-registratie, dus een extra phishbaar kanaal | Klein minpunt |
+| B-AUTH-08 | Passkey geregistreerd op iOS, device-bound, zonder Bluetooth bij de registratie | Positief |
+| B-AUTH-09 | Test A: normale cross-device aanmelding geslaagd | Positief |
+| B-AUTH-10 | Test B: met Bluetooth uit op de laptop geblokkeerd vóór de QR-code | Positief |
+| B-AUTH-11 | Test C1: aanmelding op ongeveer 15 m achter 2 muren geslaagd. "Nabijheid" is BLE-bereik, geen afstand in meters | Minpunt |
+| B-AUTH-12 | Test C2: buiten BLE-bereik (30 tot 40 m) mislukt. Een doorgestuurde QR-code volstaat niet | Positief |
+| B-AUTH-13 | Test D1: de passkey is gebonden aan `login.microsoft.com` en synchroniseert niet | Positief |
+| B-AUTH-14 | Test D2: op een ander domein (webauthn.io) wordt de passkey niet aangeboden | Sterk positief |
+| B-D3-1 | Evilginx tegen het passkey-account: geblokkeerd, de aanmelding loopt vast | Sterk positief |
+| B-D3-2 | Evilginx tegen een account zonder passkey, met SMS: sessiecookie buitgemaakt en herbruikbaar | Minpunt (configuratie) |
+| B-D3-3 | Evilginx tegen een account zonder passkey, met push: sessiecookie buitgemaakt en herbruikbaar | Minpunt (configuratie) |
+
+**Tenant**
+
+| ID | Bevinding | Effect op de score |
+|---|---|---|
+| B-TEN-01 | Een andere student wijzigde het passkey-profiel op All users. De YubiKey-passkey van het testaccount werd "Disabled by policy" en het account viel terug op SMS en push, tot de docent de wijziging terugdraaide | Risico van het lab; toont de afhankelijkheid van de configuratie |
+
+**WHFB** ([PB-17]({{ '/playbooks/pb-17-whfb-passkey/' | relative_url }}))
+
+| ID | Bevinding | Effect op de score |
+|---|---|---|
+| B-WHFB-01 | Proximity: aanmelden vereist een lokale Hello-PIN; de sleutel zit in de TPM en is niet verplaatsbaar | Positief |
+| B-WHFB-02 | Domain binding: op webauthn.io biedt Windows de Hello-passkey niet aan | Sterk positief |
+| B-WHFB-03 | De PIN van 4 cijfers is veiliger door hardwarebinding en lokaliteit, niet door lengte (bron: [PB-08]({{ '/playbooks/pb-08-tpm-lockout/' | relative_url }})) | Positief |
+
+## Scorevoorstel van Pad C
+
+Pad C stelt per methode een score voor op basis van binding, proximity en relay, tokenrisico en quantum.
+
+| Methode | Voorstel Pad C | Motivatie |
+|---|---|---|
+| YubiKey | 9/10 | Bewezen domain binding en een afgedwongen aanraking; niet onbemand te relayen. Minpunten: quantum, oudere firmware, tokenrisico na de aanmelding |
+| Authenticator-passkey | 8/10 | Even sterke binding, maar ruimere proximity (BLE-bereik). Extra aftrek voor de automatisch toegevoegde push-methode en de vereiste Android 14+ of iOS 17+ |
+| WHFB | 9/10 | Sterkste proximity: de sleutel verlaat de TPM nooit. Minpunten: quantum, tokenrisico, afhankelijkheid van een beheerd toestel |
+
+**Methode tegenover configuratie.** Deze scores gelden voor de methode zelf. In de geteste tenant ligt de echte beveiliging van een account lager: zolang SMS en push aanstaan en geen policy phishing-resistente MFA afdwingt, is een downgrade mogelijk. Pad C schat een account in die configuratie op ongeveer 5 tot 6 op 10.
 
 {: .todo }
-> Door de eigenaar van dit pad: per aanval de startcondities, de stappen, het resultaat (gelukt of mislukt) en het bewijs. Gebruik het [playbook-sjabloon]({{ '/playbooks/sjabloon/' | relative_url }}).
+> Deze scores zijn nog niet verwerkt in de gezamenlijke [scorekaart]({{ '/resultaten/scorekaart/' | relative_url }}). Die gebruikt een ander model (phishing-resistance 4, binding 3, tokenrisico 2, quantum 1), waarin deze methoden op 8, 7,5 en 8 staan en een 9 niet haalbaar is zolang tokenrisico en quantum elk een punt kosten. Het team moet beslissen of het model of de scores worden aangepast.
+
+## Nog te doen
+
+- De mechanismen voor proximity uitschrijven en vergelijken: USB, BLE en NFC.
+- De video's en de cookie-replay van de Evilginx-test (D3) koppelen, samen met Pad A.
+- Optioneel: de RDP-demo. Een test met een BLE-relay is niet nodig: de opdrachtgever bevestigde op 26/11/2026 dat de analyse volstaat.
+- Het scorevoorstel samenvoegen met de gezamenlijke scorekaart.
 
 Theorie per methode: [MFA-methoden]({{ '/theorie/mfa-methoden/' | relative_url }}).

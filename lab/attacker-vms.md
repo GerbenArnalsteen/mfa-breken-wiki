@@ -15,7 +15,7 @@ parent: "Lab"
 | TokenTacticsV2 | ZIP van GitHub, daarna `Get-ChildItem -Recurse \| Unblock-File` | Dubbele mapnesteling in de ZIP; Mark of the Web blokkeert het laden |
 
 {: .todo }
-> De installatie en configuratie van Evilginx3 met de gebruikte phishlet, DNS en certificaat (Pad A), de opstelling met YubiKey en smartphone (Pad C) en de opbouw van de DC met AD CS en de kwetsbare template (Pad D).
+> De installatie en configuratie van Evilginx3 met de gebruikte phishlet, DNS en certificaat (Pad A) en de opbouw van de DC met AD CS en de kwetsbare template (Pad D).
 
 ## Installatiecommando's
 

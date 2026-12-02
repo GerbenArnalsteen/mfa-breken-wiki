@@ -1,0 +1,70 @@
+Terminal-output domain_binding_test.py -- Pad C, YubiKey 5 NFC (fw 5.1.2), python-fido2 2.2.1
+Uitgevoerd op 25/11/2026 (PowerShell als administrator, Windows 11)
+Zelfde run als domainbindingss1.png / domainbindingss2.png
+Waarneming: in STAP 2 (namaak-domein) knipperde de key en werd hij aangeraakt; daarna volgde de weigering.
+------------------------------------------------------------------------------------------
+
+PS C:\Users\mvd20\OneDrive\Bureaublad\fido2capture> python .\domain_binding_test.py
+
+========================================================================
+PAD C  --  DOMAIN BINDING (PHISHING-RESISTENTIE) TEST
+========================================================================
+python-fido2 versie : 2.2.1
+[+] Apparaat gevonden : CtapHidDevice(b'\\\\?\\hid#vid_1050&pid_0407&mi_01#7&1b257c0&0&0000#{4d1e55b2-f16f-11cf-88cb-001111000030}')
+
+Voer je FIDO2-PIN in (niet zichtbaar):
+
+========================================================================
+STAP 1  --  REGISTREER CREDENTIAL VOOR HET ECHTE DOMEIN
+========================================================================
+Domein (rpId)     : login.goeddomein-lab.local
+>>> Raak de knop aan zodra de key knippert.
+
+    [keepalive] UP_NEEDED -> raak de knop aan
+
+[+] Registratie geslaagd.
+[+] credential-ID (len 64): f7bee77d5141f327d8b8c6b237f058059b9e777ff1b9edb6...
+[+] rpIdHash in auth data : 80df6eae47e7f493958cd6489b90935d634761bb47017f24ea62e09de0501787
+[+] SHA-256(echte domein) : 80df6eae47e7f493958cd6489b90935d634761bb47017f24ea62e09de0501787
+[+] rpIdHash == SHA-256(rpId)? -> True
+
+========================================================================
+STAP 2  --  PHISHING-POGING (verkeerd/namaak-domein)
+========================================================================
+Een AiTM-proxy (bv. Evilginx) zou zich voordoen als: login.namaak-phishing.local
+We bieden het echte credential aan, maar claimen het NAMAAK-domein.
+>>> Knippert de key? Raak hem aan -- hij weigert toch (touch voorkomt stil aftasten).
+
+    [keepalive] UP_NEEDED -> raak de knop aan
+
+[+] GEWEIGERD door de YubiKey. (CtapError 0x2E)
+    0x2E = CTAP2_ERR_NO_CREDENTIALS: de authenticator vindt geen credential dat bij dit domein hoort.
+    Touch nodig geweest? -> True
+    => Het credential is gebonden aan het ECHTE domein. Een phishing-proxy op een ander domein krijgt geen handtekening.
+
+========================================================================
+STAP 3  --  CONTROLE (echt domein, moet SLAGEN)
+========================================================================
+Domein (rpId) : login.goeddomein-lab.local
+>>> Raak de knop aan zodra de key knippert.
+
+    [keepalive] UP_NEEDED -> raak de knop aan
+
+[+] Login GESLAAGD voor het echte domein.
+[+] rpIdHash in antwoord  : 80df6eae47e7f493958cd6489b90935d634761bb47017f24ea62e09de0501787
+[+] SHA-256(echte domein) : 80df6eae47e7f493958cd6489b90935d634761bb47017f24ea62e09de0501787
+[+] rpIdHash == SHA-256(rpId)? -> True
+
+========================================================================
+SAMENVATTING  --  DOMAIN BINDING
+========================================================================
+Poging                            Domein (rpId)                 Resultaat
+------------------------------------------------------------------------
+Login via NAMAAK-domein (phish)   login.namaak-phishing.local   GEWEIGERD
+Login via ECHTE domein            login.goeddomein-lab.local    GESLAAGD
+------------------------------------------------------------------------
+
+[+] CONCLUSIE: domain binding BEVESTIGD. Hetzelfde credential wordt GEWEIGERD onder een namaak-domein en GEACCEPTEERD onder het echte domein. Een AiTM/Evilginx-proxy draait per definitie op een ander domein dan het echte, dus de YubiKey levert daar nooit een geldige handtekening -- dit is de kern van de phishing-resistentie van FIDO2/passkeys.
+
+[+] Analyse voltooid. Maak een screenshot van deze samenvatting voor je lab-documentatie.
+PS C:\Users\mvd20\OneDrive\Bureaublad\fido2capture>

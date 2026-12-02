@@ -24,7 +24,10 @@ Eén pagina per aanval of test, stap voor stap uitvoerbaar. Elk playbook heeft d
 | PB-12 | [Device-code-flow blokkeren]({{ '/playbooks/pb-12-device-code-blokkeren/' | relative_url }}) | B (OAuth) | Verdediging | Geblokkeerd |
 | PB-13 | [Refresh-token naar een andere client (FOCI)]({{ '/playbooks/pb-13-foci/' | relative_url }}) | B (OAuth) | Aanval | Geslaagd met Teams; geweigerd met Azure CLI |
 | PB-14 | [Tokens en scopes inspecteren]({{ '/playbooks/pb-14-tokens-en-scopes/' | relative_url }}) | B (OAuth, OIDC) | Meting | Voltooid; wachtwoord-flow geblokkeerd |
+| PB-15 | [YubiKey: proximity en domain binding]({{ '/playbooks/pb-15-yubikey-passkey/' | relative_url }}) | C | Meting | Voltooid; beide eigenschappen houden stand |
+| PB-16 | [Passkey in Authenticator: proximity en domain binding]({{ '/playbooks/pb-16-authenticator-passkey/' | relative_url }}) | C | Aanval | Passkey niet gephisht; proximity geldt binnen BLE-bereik; downgrade geslaagd |
+| PB-17 | [WHFB als passkey: proximity en domain binding]({{ '/playbooks/pb-17-whfb-passkey/' | relative_url }}) | C | Meting | Voltooid; beide eigenschappen houden stand |
 | — | [Sjabloon voor een nieuw playbook]({{ '/playbooks/sjabloon/' | relative_url }}) | | | |
 
 {: .todo }
-> Playbooks voor Pad A (AiTM tegen SMS, software-OTP, hardware-OTP en push) en Pad C (passkey in Authenticator, hardware dongle) moeten nog toegevoegd worden.
+> Playbooks voor Pad A (AiTM tegen SMS, software-OTP, hardware-OTP en push) moeten nog toegevoegd worden.

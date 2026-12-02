@@ -1,0 +1,54 @@
+Terminal-output proximity_test.py -- Pad C, YubiKey 5 NFC (fw 5.1.2), python-fido2 2.2.1
+Uitgevoerd op 25/11/2026 (PowerShell als administrator, Windows 11)
+Zelfde run als proximitycheckss1.png / proximitycheckss2.png
+------------------------------------------------------------------------------------------
+
+PS C:\Users\mvd20\OneDrive\Bureaublad\fido2capture> python .\proximity_test.py
+
+======================================================================
+PAD C  --  PROXIMITY CHECK (USER PRESENCE) TEST
+======================================================================
+python-fido2 versie : 2.2.1
+[+] Apparaat gevonden : CtapHidDevice(b'\\\\?\\hid#vid_1050&pid_0407&mi_01#7&1b257c0&0&0000#{4d1e55b2-f16f-11cf-88cb-001111000030}')
+[+] CTAP-versies     : ['U2F_V2', 'FIDO_2_0']
+[+] UP ondersteund   : True
+[+] clientPin        : True
+
+Voer je FIDO2-PIN in (niet zichtbaar):
+
+======================================================================
+RUN 1  --  GEEN AANRAKING (verwacht: FAALT door timeout)
+======================================================================
+>>> RAAK DE KNOP NU NIET AAN. De key gaat knipperen; negeer dat 8 seconden.
+
+    [keepalive] UP_NEEDED  ->  de YubiKey knippert en wacht op een aanraking (0.3s)
+
+[+] Operatie AFGEBROKEN zonder resultaat. (CtapError 0x2D (<ERR.KEEPALIVE_CANCEL: 45>))
+[+] UP_NEEDED gezien : True
+    => Zonder fysieke aanraking komt er GEEN credential. Proximity/User Presence wordt afgedwongen.
+
+======================================================================
+RUN 2  --  WEL AANRAKING (verwacht: SLAAGT, UP-vlag = True)
+======================================================================
+>>> DRUK NU OP DE GOUDEN KNOP zodra de key knippert.
+
+    [keepalive] UP_NEEDED  ->  de YubiKey knippert en wacht op een aanraking (0.4s)
+
+[+] make_credential GESLAAGD.
+[+] UP-vlag (User Presence) : True
+[+] UV-vlag (User Verified)  : True
+    => De authenticator bevestigt cryptografisch dat er een fysieke aanwezigheid (touch) was.
+
+======================================================================
+SAMENVATTING  --  PROXIMITY / USER PRESENCE
+======================================================================
+Scenario                    Resultaat       UP-vlag   UP_NEEDED gezien
+----------------------------------------------------------------------
+1. Geen aanraking           AFGEBROKEN      -         True
+2. Wel aanraking            GESLAAGD        True      True
+----------------------------------------------------------------------
+
+[+] CONCLUSIE: proximity check BEVESTIGD. Zonder fysieke aanraking faalt de operatie; met aanraking slaagt ze en is de User-Presence-vlag gezet. Voor een USB-dongle is 'nabijheid' exact deze afgedwongen knopdruk -- zonder iemand die fysiek aanraakt komt er geen handtekening (relaying-nuance: zie rapport).
+
+[+] Analyse voltooid. Maak een screenshot van deze samenvatting voor je lab-documentatie.
+PS C:\Users\mvd20\OneDrive\Bureaublad\fido2capture>

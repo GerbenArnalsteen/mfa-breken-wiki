@@ -37,6 +37,7 @@ flowchart LR
 | een aanval of test stap voor stap uitvoeren | [Playbooks]({{ '/playbooks/' | relative_url }}) |
 | weten wat welke aanval tegenhoudt | [Verdediging]({{ '/verdediging/' | relative_url }}) |
 | de uitkomsten lezen | [Resultaten]({{ '/resultaten/' | relative_url }}) |
+| de video's van de tests bekijken | [Demo's]({{ '/demos/' | relative_url }}) |
 | een commando, bron of term opzoeken | [Naslag]({{ '/naslag/' | relative_url }}) |
 
 ## Stand van zaken
@@ -45,7 +46,7 @@ flowchart LR
 |---|---|---|
 | [A]({{ '/paden/pad-a/' | relative_url }}) | AiTM tegen SMS, OTP en push | Aan te vullen |
 | [B]({{ '/paden/pad-b/' | relative_url }}) | Tokendiefstal, WHFB, verdedigingen | Getest en gedocumenteerd |
-| [C]({{ '/paden/pad-c/' | relative_url }}) | Passkeys en proximity | Aan te vullen |
+| [C]({{ '/paden/pad-c/' | relative_url }}) | Passkeys en proximity | Getest en gedocumenteerd |
 | [D]({{ '/paden/pad-d/' | relative_url }}) | ESC1 op CBA | Getest; gedocumenteerd in PB-10, enkele punten aan te vullen |
 
 ## Belangrijkste bevindingen tot nu toe
@@ -57,6 +58,7 @@ flowchart LR
 - **Token Protection werkt, maar alleen binnen zijn voorwaarden.** De Conditional Access-policy blokkeerde hergebruik van ongebonden tokens en de BrowserCore-aanval. Ze was te omzeilen door zich niet als Windows te melden, en ze liet de PRT van een door de aanvaller geregistreerd toestel door (sectie 8.2).
 - **MFA eisen bij toestelregistratie stopt de registratie-aanval,** behalve voor tokens die al vóór de policy waren uitgegeven (sectie 8.4).
 - **Een WHFB-PIN van 4 cijfers is in de geteste configuratie beter beschermd dan een wachtwoord van 12 tekens.** De TPM vergrendelde na 31 foute pogingen en liet daarna één poging per 10 minuten toe; de PIN is alleen bruikbaar op het toestel zelf. Het wachtwoord werd na 10 foute pogingen in de cloud vergrendeld en is vanop afstand aan te vallen. Wel bleef het wachtwoord werken terwijl de PIN vergrendeld was (hoofdstuk 7).
+- **Passkeys zijn niet gephisht, maar de terugval wel.** De YubiKey, de passkey in Authenticator en WHFB weigerden alle drie een ander domein; een aanmelding via de AiTM-proxy liep vast. Accounts met alleen SMS of push waren via dezelfde proxy wel te kapen. De nabijheidscheck over Bluetooth wordt afgedwongen, maar werkte nog op 15 meter achter twee muren (sectie 6.9 en 6.10).
 - **Een vervalst certificaat telde als MFA.** Via een kwetsbare certificaattemplate (ESC1) in AD CS werd een certificaat op naam van een andere gebruiker uitgegeven, waarmee zowel on-prem als in Entra ID werd aangemeld (sectie 4.1).
 
 

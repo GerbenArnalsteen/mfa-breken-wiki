@@ -1,0 +1,64 @@
+---
+title: "Demo's"
+nav_order: 9
+---
+
+# Demo's
+
+Alle video-opnames van de tests op één plaats. De opdracht vraagt per MFA-methode een schermopname of live-demo; deze pagina houdt bij welke er zijn en waar ze staan.
+
+De video's staan niet in de wiki zelf: ze zijn te groot voor de repository en staan op Google Drive. Per video staat hier wat je ziet, bij welke test ze hoort en de link; die opent de video in de speler van Google Drive. Het overzicht van alle demo's met startcondities en resultaat staat in het [demo-overzicht]({{ '/naslag/demo-overzicht/' | relative_url }}).
+
+| Pad | Video's | Status |
+|---|---|---|
+| A — AiTM via de browser | Evilginx tegen SMS, push en het passkey-account; cookie-replay | Opgenomen door Pad A, nog aan te leveren |
+| B — Tokendiefstal en WHFB | — | Alleen screenshots; schermopnames nog te maken |
+| C — Passkeys | 10 video's | Beschikbaar |
+| D — PKI en CBA | — | Alleen screenshots; schermopnames nog te maken |
+
+## Pad C — passkeys
+
+### YubiKey
+
+Playbook: [PB-15]({{ '/playbooks/pb-15-yubikey-passkey/' | relative_url }}). Opgenomen op 25/11/2026.
+
+| Video | Wat je ziet | Resultaat | Grootte | Link |
+|---|---|---|---|---|
+| `ProximityCheck.mp4` | Schermopname van `proximity_test.py`: de sleutel knippert zonder aanraking en de operatie wordt afgebroken; met aanraking slaagt ze | Proximity afgedwongen | 18 MB | [Bekijk de video](https://drive.google.com/file/d/1Q0AkxB9n_FyHex6kOeWGiltNCmSkIlz7/view) |
+| `ProximityCheckCamera.mp4` | Camerabeeld van de YubiKey tijdens dezelfde test: het knipperen en de aanraking | Proximity afgedwongen | 52 MB | [Bekijk de video](https://drive.google.com/file/d/1NDj9Igyy9VGSz1vMRPUg5HImnsMuOb0V/view) |
+| `DomainBinding.mp4` | Schermopname van `domain_binding_test.py`, met de nadruk op stap 2 (namaakdomein, geweigerd) en stap 3 (echt domein, geslaagd) | Domain binding houdt stand | 16 MB | [Bekijk de video](https://drive.google.com/file/d/1uvdvET_y5PLS4b_3GLoPQl9lDJlppavO/view) |
+| `DomainBindingCamera.mp4` | Camerabeeld van de YubiKey tijdens de domain-binding-test: de sleutel vraagt ook onder het namaakdomein een aanraking | Domain binding houdt stand | 48 MB | [Bekijk de video](https://drive.google.com/file/d/1PSm99prET2LHjZQJLEOTdciA7P5IC69h/view) |
+
+### Passkey in Microsoft Authenticator
+
+Playbook: [PB-16]({{ '/playbooks/pb-16-authenticator-passkey/' | relative_url }}). Opgenomen op 26/11/2026.
+
+| Video | Test | Wat je ziet | Resultaat | Grootte | Link |
+|---|---|---|---|---|---|
+| `AuthTestA_normaal.mp4` | A | iPhone naast de laptop: QR-code scannen, passkey bevestigen met Face ID, aanmelding slaagt | Geslaagd | 18 MB | [Bekijk de video](https://drive.google.com/file/d/1v3EUr28WNFL3rTtFbf8c9K5tgNp7l-TM/view) |
+| `AuthTestB_bluetooth_uit.mp4` | B | Bluetooth uit op de laptop: Windows toont "Bluetooth is uitgeschakeld" en geen QR-code | Geblokkeerd | 31 MB | [Bekijk de video](https://drive.google.com/file/d/1roypfgabJHlT7OBOesCLfNZrX21cwpl5/view) |
+| `AuthTestC_afstand_15m.mp4` | C1 | QR-code doorgestuurd via Discord; iPhone op ongeveer 15 m achter 2 muren; aanmelding slaagt | Geslaagd | 119 MB | [Bekijk de video](https://drive.google.com/file/d/1VQu7M61A52Y0_lAlwASCY3qadUWFdEhy/view) |
+| `AuthTestC_afstand_30m.mp4` | C2 | Dezelfde test op 30 tot 40 m, gezien vanaf de laptop: er komt geen aanmelding | Mislukt | 84 MB | [Bekijk de video](https://drive.google.com/file/d/1aeeB-6LYA2YGegpDzI25YE7HahR-y-95/view) |
+| `AuthTestC_afstand_30mGSM.mp4` | C2 | Dezelfde poging, gezien vanaf de iPhone: de telefoon blijft hangen na het scannen | Mislukt | 321 MB | [Bekijk de video](https://drive.google.com/file/d/1hrrPpdV9Tlf7cbpFP6SPi5NJwDWE1p3s/view) |
+| `AuthTestD2_ander_domein.mp4` | D2 | Aanmelden op webauthn.io: de iPhone scant de QR-code maar biedt de passkey niet aan | Passkey niet aangeboden | 50 MB | [Bekijk de video](https://drive.google.com/file/d/1i1CJVfnaCXHejmurJhP_qz-QI6MA-mpR/view) |
+
+De Evilginx-test tegen het passkey-account (D3) is opgenomen door Pad A en staat onder Pad A.
+
+### WHFB als passkey
+
+Playbook: [PB-17]({{ '/playbooks/pb-17-whfb-passkey/' | relative_url }}). Van deze test zijn er alleen screenshots.
+
+## Pad A — AiTM via de browser
+
+{: .todo }
+> Door de eigenaar van Pad A: de video's van de Evilginx-tests (SMS, push, het passkey-account) en van de cookie-replay toevoegen.
+
+## Pad B — tokendiefstal en WHFB
+
+{: .todo }
+> Van de demo's van Pad B bestaan alleen screenshots; schermopnames moeten nog gemaakt worden.
+
+## Pad D — PKI en CBA
+
+{: .todo }
+> Van [PB-10]({{ '/playbooks/pb-10-esc1/' | relative_url }}) bestaan alleen screenshots; een schermopname moet nog gemaakt worden.
