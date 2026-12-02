@@ -25,8 +25,8 @@ Voor authenticatie geldt een nuance. Bij versleuteling kan een aanvaller vandaag
 |---|---|---|---|
 | SMS | Geen cryptografische factor | N.v.t. | Zwak om klassieke redenen |
 | Software- en hardware-OTP | HMAC-SHA1 met gedeeld geheim (symmetrisch) | Ja, grotendeels | Grover halveert de sleutellengte; geen fundamentele breuk |
-| Authenticator-push | Sleutelpaar voor de app-registratie | Gedeeltelijk | De zwakte is de mens en de sessie, niet de cryptografie |
-| Passwordless phone sign-in | Asymmetrisch sleutelpaar op de telefoon | Nee | Half minpunt |
+| Authenticator-push | Asymmetrisch sleutelpaar voor de app-registratie | Gedeeltelijk | Half minpunt; de echte zwakte is de mens en de sessie |
+| Passwordless phone sign-in | Asymmetrisch sleutelpaar op de telefoon | Gedeeltelijk | Half minpunt, zoals push |
 | WHFB | RSA of ECC in de TPM | **Nee** | Minpunt; TPM-chips zijn niet eenvoudig te vervangen |
 | Passkey in Authenticator | ECDSA P-256 | **Nee** | Minpunt |
 | Hardware dongle | ECDSA P-256 | **Nee** | Minpunt; de sleutel zelf moet vervangen worden |

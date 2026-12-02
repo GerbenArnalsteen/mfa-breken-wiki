@@ -38,6 +38,6 @@ De MFA-methoden worden getest via de vier paden, maar de vier protocollen (CBA, 
 | 20 | Scorekaart: eigen rij of tabel per protocol voor SAML, OAuth en OIDC, zoals CBA al heeft | Allen |
 | 21 | Eigenaars en deadlines voor de protocoltesten verdelen | Team |
 | 22 | `28-CA-BlockUnknownPlatform` blokkeerde op 22/11/2026 een aanvraag voor Microsoft Graph, terwijl alleen Exchange Online als doel is ingesteld (nagekeken, de documentatie klopt): de verklaring opzoeken en PB-06 aanvullen met deze bevinding (zie PB-14) | Pad B |
-| 23 | Scorevoorstel van Pad C (YubiKey 9, Authenticator-passkey 8, WHFB 9) past niet in het gezamenlijke scoremodel, waar die methoden op 8, 7,5 en 8 staan: beslissen of het model of de scores worden aangepast | Allen |
+| 23 | Afgehandeld op 02/12/2026: het scorevoorstel van Pad C is omgezet naar het gezamenlijke model (8, 7,5 en 8 blijven). Daarbij is push van 4 naar 3,5 gegaan (quantum gelijkgetrokken met phone sign-in), is de omschrijving van phishing-resistance verbreed en is de vuistregel "een account scoort als zijn zwakste toegelaten methode" toegevoegd. Nog door het team na te lezen | Allen |
 | 24 | Evilginx-test tegen het passkey-account (D3 in PB-16): video's en cookie-replay koppelen, en de test documenteren in een playbook van Pad A | Pad A, Pad C |
 | 25 | Optioneel voor Pad C: RDP-demo (WebAuthn-redirectie). Een BLE-relay hoeft niet: de opdrachtgever bevestigde op 26/11/2026 dat de analyse volstaat | Pad C |

@@ -12,7 +12,7 @@ Elke MFA-methode krijgt een score op 10. Hoe hoger, hoe moeilijker de methode te
 
 - **De methoden vallen in twee groepen.** Methoden met een sleutel die aan het toestel of het domein gebonden is, halen 7 of meer. Methoden met een code of een goedkeuring die door te sturen is, blijven onder 5. Daartussen zit niets.
 - **Geen enkele methode haalt 10.** Ook de sterkste verliezen een punt op tokenrisico en een punt op quantum.
-- **De configuratie telt even zwaar als de methode.** CBA zakt van 7 naar 3 door één fout in een certificaattemplate.
+- **De configuratie telt even zwaar als de methode.** Een account scoort als zijn zwakste toegelaten methode: een passkey naast SMS is zo sterk als SMS. CBA zakt van 7 naar 3 door één fout in een certificaattemplate.
 
 {: .todo }
 > Alleen de scores met het label **Getest** steunen op een uitgevoerde aanval. **Voorlopig** (Pad A) en **Analyse** steunen op redenering en moeten bevestigd of bijgesteld worden zodra de demo's zijn uitgevoerd.
@@ -80,9 +80,9 @@ Elke balk is 10 punten breed. De kleuren tonen waar de punten vandaan komen; het
 </div>
 <div class="sk-row">
 <div class="sk-name">Authenticator-push <span class="sk-status sk-st-voorlopig">Voorlopig</span></div>
-<div class="sk-bar" role="img" aria-label="Authenticator-push: 4 op 10. Phishing-resistance 1/4 · Binding 1/3 · Tokenrisico 1/2 · Quantum 1/1"><span class="sk-seg sk-ph" style="width:10%" title="Phishing-resistance: 1 van 4"></span><span class="sk-seg sk-bi" style="width:10%" title="Binding: 1 van 3"></span><span class="sk-seg sk-to" style="width:10%" title="Tokenrisico: 1 van 2"></span><span class="sk-seg sk-qu" style="width:10%" title="Quantum: 1 van 1"></span></div>
-<div class="sk-total">4<span class="sk-of">/10</span></div>
-<div class="sk-detail">Phishing-resistance 1/4 · Binding 1/3 · Tokenrisico 1/2 · Quantum 1/1</div>
+<div class="sk-bar" role="img" aria-label="Authenticator-push: 3,5 op 10. Phishing-resistance 1/4 · Binding 1/3 · Tokenrisico 1/2 · Quantum 0,5/1"><span class="sk-seg sk-ph" style="width:10%" title="Phishing-resistance: 1 van 4"></span><span class="sk-seg sk-bi" style="width:10%" title="Binding: 1 van 3"></span><span class="sk-seg sk-to" style="width:10%" title="Tokenrisico: 1 van 2"></span><span class="sk-seg sk-qu" style="width:5%" title="Quantum: 0,5 van 1"></span></div>
+<div class="sk-total">3,5<span class="sk-of">/10</span></div>
+<div class="sk-detail">Phishing-resistance 1/4 · Binding 1/3 · Tokenrisico 1/2 · Quantum 0,5/1</div>
 </div>
 <div class="sk-row">
 <div class="sk-name">Hardware-OTP <span class="sk-status sk-st-voorlopig">Voorlopig</span></div>
@@ -116,13 +116,14 @@ De score is de som van vier criteria uit de opdracht. Phishing-resistance weegt 
 
 | Criterium | Maximum | Wat we beoordelen | Hoge score betekent |
 |---|---|---|---|
-| Phishing-resistance | 4 | Houdt de methode een proxy of nagemaakte site tegen? | Een AiTM-proxy krijgt geen bruikbare aanmelding |
+| Phishing-resistance | 4 | Houdt de methode een aanval op afstand tegen? Vooral een proxy of nagemaakte site, daarnaast SIM-swap, een gelekte seed en MFA fatigue | Een AiTM-proxy krijgt geen bruikbare aanmelding |
 | Binding | 3 | Is de factor aan een toestel of domein gebonden, en is de sleutel exporteerbaar? | De sleutel verlaat het toestel niet |
 | Tokenrisico | 2 | Hoe bruikbaar is het token na de aanmelding voor een aanvaller? | Een gestolen token is elders niet bruikbaar |
 | Quantumbestendigheid | 1 | Blijft de onderliggende cryptografie veilig na Q-day? | De cryptografie blijft veilig na Q-day |
 
-Twee dingen om bij het lezen te onthouden:
+Drie dingen om bij het lezen te onthouden:
 
+- **Alleen 4 op 4 betekent phishing-resistent.** De methoden met 0 tot 1,5 houden een proxy niet tegen. Hun punten komen van de andere aanvallen op afstand: geen SIM-swap bij OTP, number matching tegen fatigue bij push, geen wachtwoord meer bij phone sign-in.
 - **Tokenrisico is voor alle methoden 1 op 2.** Na de aanmelding ontstaat een sessie die zonder Token Protection niet aan het toestel gebonden is. Dit criterium maakt dus geen verschil tussen de methoden.
 - **SAML, OAuth 2.0 en OIDC hebben geen eigen score.** Die protocollen bieden zelf geen phishing-resistance; de factor bepaalt de score. Dezelfde score geldt dus over de drie protocollen heen. CBA is zelf de factor en heeft daarom eigen rijen.
 
@@ -135,14 +136,18 @@ Gesorteerd van sterk naar zwak.
 | WHFB | **8** | Deels: extractie ja, gebruik pas met Token Protection | Sleutels niet te exporteren; token wel te gebruiken via BrowserCore | Nee | 6.8, 5.4, 7, [PB-17]({{ '/playbooks/pb-17-whfb-passkey/' | relative_url }}) | Getest |
 | Hardware dongle | **8** | Ja | Domain binding houdt stand (`0x2E` onder het namaakdomein); aanraking vereist | Nee | 6.10, [PB-15]({{ '/playbooks/pb-15-yubikey-passkey/' | relative_url }}) | Getest |
 | Passkey in Authenticator | **7,5** | Ja | Domain binding stopt AiTM (aanmelding via Evilginx loopt vast); proximity geldt binnen BLE-bereik | Nee | 6.9, [PB-16]({{ '/playbooks/pb-16-authenticator-passkey/' | relative_url }}) | Getest |
-| Passwordless phone sign-in | **4,5** | Nee | Geen wachtwoord, wel door te sturen | Nee | 6.7 | Voorlopig |
-| Authenticator-push | **4** | Nee | Number matching stopt fatigue, geen proxy | Gedeeltelijk | 6.6 | Voorlopig |
+| Passwordless phone sign-in | **4,5** | Nee | Geen wachtwoord, wel door te sturen | Gedeeltelijk | 6.7 | Voorlopig |
+| Authenticator-push | **3,5** | Nee | Number matching stopt fatigue, geen proxy | Gedeeltelijk | 6.6 | Voorlopig |
 | Hardware-OTP | **3,5** | Nee | Code is door te sturen; seed beschermd | Ja | 6.5 | Voorlopig |
 | Software-OTP | **3** | Nee | Code is door te sturen; seed kopieerbaar | Ja | 6.4 | Voorlopig |
 | SMS | **2** | Nee | Code is door te sturen; SIM-swap mogelijk | N.v.t. | 6.3 | Voorlopig |
 
-{: .todo }
-> Pad C heeft de drie passkey-methoden getest en stelt op basis van eigen criteria andere scores voor: YubiKey 9, Authenticator-passkey 8 en WHFB 9 (zie [Pad C]({{ '/paden/pad-c/' | relative_url }})). In het model van deze scorekaart is een 9 niet haalbaar zolang tokenrisico en quantum elk een punt kosten. Het team moet beslissen of het model of de scores worden aangepast; tot dan staan hier de scores volgens het gezamenlijke model.
+**De passkeys zijn getest door Pad C.** De drie scores zijn daarmee bevestigd, niet gewijzigd:
+
+- **WHFB en de hardware dongle: 8.** Beide weigerden een ander domein, en bij beide is de sleutel niet te kopiëren. Ze verliezen een punt op tokenrisico en een punt op quantum.
+- **Passkey in Authenticator: 7,5.** Dezelfde domain binding, maar een half punt minder op binding: de nabijheidscheck over Bluetooth werkte nog op 15 m achter twee muren, dus een aanvaller in hetzelfde gebouw voldoet.
+
+Pad C werkte met een eigen schaal en kwam op 9, 8 en 9 (zie [Pad C]({{ '/paden/pad-c/' | relative_url }})). De volgorde is dezelfde. Een 9 past niet in dit model, omdat elke passkey een punt verliest op tokenrisico en een punt op quantum. Dat de Authenticator-app automatisch push toevoegt, telt hier niet mee in de score van de passkey: dat is configuratie, en staat in 10.4.
 
 ## 10.2 Scorekaart voor certificate-based authentication
 
@@ -164,14 +169,30 @@ Dezelfde cijfers als in het overzicht, per criterium.
 | Passkey in Authenticator | 4 | 2,5 | 1 | 0 | **7,5** |
 | CBA, correct beheerde PKI | 4 | 2 | 1 | 0 | **7** |
 | Passwordless phone sign-in | 1,5 | 1,5 | 1 | 0,5 | **4,5** |
-| Authenticator-push | 1 | 1 | 1 | 1 | **4** |
+| Authenticator-push | 1 | 1 | 1 | 0,5 | **3,5** |
 | Hardware-OTP | 0,5 | 1 | 1 | 1 | **3,5** |
 | Software-OTP | 0,5 | 0,5 | 1 | 1 | **3** |
 | CBA, kwetsbare template (ESC1) | 2 | 0 | 1 | 0 | **3** |
 | SMS | 0 | 0 | 1 | 1 | **2** |
 
-## 10.4 Wat de scorekaart toont
+## 10.4 Methode tegenover configuratie
+
+De scores hierboven beoordelen de methode zelf. Een account is in de praktijk maar zo sterk als de zwakste methode die het mag gebruiken.
+
+**Vuistregel: een account scoort als zijn zwakste toegelaten methode.**
+
+| Account in de geteste tenant | Sterkste methode | Zwakste toegelaten methode | Effectieve score |
+|---|---|---|---|
+| Passkey, met SMS en push als terugval | Passkey (7,5 of 8) | SMS | **2** |
+| Passkey, met alleen push als terugval | Passkey (7,5 of 8) | Push | **3,5** |
+| Passkey, zwakkere methoden geblokkeerd door een authentication strength "phishing-resistant MFA" | Passkey (7,5 of 8) | Passkey | **7,5 of 8** |
+
+Dit is getest: via de Evilginx-proxy liep de aanmelding op het passkey-account vast, terwijl accounts met SMS of push hun sessiecookie verloren ([PB-16]({{ '/playbooks/pb-16-authenticator-passkey/' | relative_url }}), test D3). Op het testaccount van Pad C gold geen enkele Conditional Access-policy, dus een terugval was daar mogelijk. Tijdens de tests zette een policywijziging van een andere beheerder een passkey zelfs ongemerkt buiten gebruik, waarna het account terugviel op SMS en push.
+
+De vuistregel geldt ook buiten passkeys: WHFB naast een werkend wachtwoord, en CBA waarvan de PKI een kwetsbare template heeft.
+
+## 10.5 Wat de scorekaart toont
 
 - **Er is een scherpe grens tussen 4,5 en 7.** Aan de ene kant staan de methoden met een deelbaar geheim of een goedkeuring, aan de andere kant de methoden met een domeingebonden sleutel. Het verschil zit bijna volledig in phishing-resistance en binding.
 - **Geen enkele methode haalt 10.** De sterkste methoden verliezen een punt op tokenrisico, omdat de sessie na de aanmelding zonder extra policy niet gebonden is, en een punt op quantum.
-- **Configuratie weegt zwaarder dan de methode.** CBA zakt van 7 naar 3 door één fout in een template. WHFB zou stijgen met Token Protection en zonder wachtwoord-terugval. Hetzelfde geldt voor passkeys: in de geteste tenant was een account met een passkey toch aan te vallen via een terugval op SMS of push ([PB-16]({{ '/playbooks/pb-16-authenticator-passkey/' | relative_url }})).
+- **Configuratie weegt zwaarder dan de methode.** CBA zakt van 7 naar 3 door één fout in een template. WHFB zou stijgen met Token Protection en zonder wachtwoord-terugval. Een passkey naast SMS of push beschermt het account niet tegen een proxy (10.4).

@@ -41,7 +41,7 @@ Passkeys binden de privésleutel aan het echte domein. Een proxy met een nagemaa
 | Passkey in Authenticator: proximity, domain binding en Evilginx-test | Klaar (26/11) |
 | WHFB als passkey: proximity en domain binding | Klaar (26/11), op de VM van Pad B |
 | Quantumbestendigheid | Klaar (26/11), zie [Quantumbestendigheid]({{ '/theorie/quantum/' | relative_url }}) |
-| Scorevoorstel per methode | Klaar (26/11), nog samen te voegen met de gezamenlijke scorekaart |
+| Score per methode | Klaar; verwerkt in de gezamenlijke scorekaart (02/12) |
 | Proximity-mechanismen uitschrijven (USB, BLE, NFC) | Aan te vullen |
 | Evilginx-demo met Pad A: video's en cookie-replay koppelen | Aan te vullen |
 | Video's van Pad C gekoppeld op de pagina Demo's | Klaar (02/12) |
@@ -148,26 +148,26 @@ Het bevindingenlogboek van Pad C geeft elke bevinding een ID. De playbooks verwi
 | B-WHFB-02 | Domain binding: op webauthn.io biedt Windows de Hello-passkey niet aan | Sterk positief |
 | B-WHFB-03 | De PIN van 4 cijfers is veiliger door hardwarebinding en lokaliteit, niet door lengte (bron: [PB-08]({{ '/playbooks/pb-08-tpm-lockout/' | relative_url }})) | Positief |
 
-## Scorevoorstel van Pad C
+## Score
 
-Pad C stelt per methode een score voor op basis van binding, proximity en relay, tokenrisico en quantum.
+In de gezamenlijke [scorekaart]({{ '/resultaten/scorekaart/' | relative_url }}) staan de drie methoden zo:
 
-| Methode | Voorstel Pad C | Motivatie |
-|---|---|---|
-| YubiKey | 9/10 | Bewezen domain binding en een afgedwongen aanraking; niet onbemand te relayen. Minpunten: quantum, oudere firmware, tokenrisico na de aanmelding |
-| Authenticator-passkey | 8/10 | Even sterke binding, maar ruimere proximity (BLE-bereik). Extra aftrek voor de automatisch toegevoegde push-methode en de vereiste Android 14+ of iOS 17+ |
-| WHFB | 9/10 | Sterkste proximity: de sleutel verlaat de TPM nooit. Minpunten: quantum, tokenrisico, afhankelijkheid van een beheerd toestel |
+| Methode | Score | Phishing-resistance (4) | Binding (3) | Tokenrisico (2) | Quantum (1) | Wat de tests van Pad C daaraan bijdragen |
+|---|---|---|---|---|---|---|
+| YubiKey | **8** | 4 | 3 | 1 | 0 | Geweigerd onder het namaakdomein; geen credential zonder aanraking; sleutel in hardware |
+| WHFB | **8** | 4 | 3 | 1 | 0 | Niet aangeboden op een ander domein; sleutel in de TPM, niet verplaatsbaar |
+| Authenticator-passkey | **7,5** | 4 | 2,5 | 1 | 0 | Even sterke domain binding; half punt minder omdat de nabijheidscheck binnen heel het BLE-bereik geldt |
 
-**Methode tegenover configuratie.** Deze scores gelden voor de methode zelf. In de geteste tenant ligt de echte beveiliging van een account lager: zolang SMS en push aanstaan en geen policy phishing-resistente MFA afdwingt, is een downgrade mogelijk. Pad C schat een account in die configuratie op ongeveer 5 tot 6 op 10.
+Alle drie verliezen een punt op tokenrisico (de sessie na de aanmelding is niet gebonden) en een punt op quantum.
 
-{: .todo }
-> Deze scores zijn nog niet verwerkt in de gezamenlijke [scorekaart]({{ '/resultaten/scorekaart/' | relative_url }}). Die gebruikt een ander model (phishing-resistance 4, binding 3, tokenrisico 2, quantum 1), waarin deze methoden op 8, 7,5 en 8 staan en een 9 niet haalbaar is zolang tokenrisico en quantum elk een punt kosten. Het team moet beslissen of het model of de scores worden aangepast.
+**Het oorspronkelijke voorstel van Pad C.** Pad C werkte in het werkdocument met een eigen schaal en kwam op 9 (YubiKey), 8 (Authenticator-passkey) en 9 (WHFB). De volgorde is dezelfde als in het gezamenlijke model. De cijfers liggen hoger omdat tokenrisico en quantum daar minder zwaar doorwogen, en het verschil voor Authenticator is groter omdat de automatisch toegevoegde push-methode werd meegeteld. In het gezamenlijke model hoort dat laatste bij de configuratie en niet bij de methode.
+
+**Methode tegenover configuratie.** De scores gelden voor de methode zelf. In de geteste tenant ligt de beveiliging van een account lager: zolang SMS en push aanstaan en geen policy phishing-resistente MFA afdwingt, is een downgrade mogelijk. De scorekaart rekent daarvoor met een vuistregel: een account scoort als zijn zwakste toegelaten methode (sectie 10.4).
 
 ## Nog te doen
 
 - De mechanismen voor proximity uitschrijven en vergelijken: USB, BLE en NFC.
 - De video's en de cookie-replay van de Evilginx-test (D3) koppelen, samen met Pad A.
 - Optioneel: de RDP-demo. Een test met een BLE-relay is niet nodig: de opdrachtgever bevestigde op 26/11/2026 dat de analyse volstaat.
-- Het scorevoorstel samenvoegen met de gezamenlijke scorekaart.
 
 Theorie per methode: [MFA-methoden]({{ '/theorie/mfa-methoden/' | relative_url }}).

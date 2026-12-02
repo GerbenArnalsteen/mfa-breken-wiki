@@ -25,7 +25,7 @@ Elke methode krijgt een score op 10, opgebouwd uit de vier criteria die de opdra
 
 | Criterium | Maximum | Wat we beoordelen |
 |---|---|---|
-| Phishing-resistance | 4 | Houdt de methode een proxy of nagemaakte site tegen? |
+| Phishing-resistance | 4 | Houdt de methode een aanval op afstand tegen? Vooral een proxy of nagemaakte site, daarnaast SIM-swap, een gelekte seed en MFA fatigue |
 | Binding | 3 | Is de factor aan een toestel of domein gebonden, en is de sleutel exporteerbaar? |
 | Tokenrisico | 2 | Hoe bruikbaar is het token na de aanmelding voor een aanvaller? |
 | Quantumbestendigheid | 1 | Blijft de onderliggende cryptografie veilig na Q-day? |
@@ -33,7 +33,7 @@ Elke methode krijgt een score op 10, opgebouwd uit de vier criteria die de opdra
 De scores gelden voor de standaardconfiguratie zonder de verdedigingen uit hoofdstuk 8. Het tokenrisico is voor bijna alle methoden gelijk: na de aanmelding ontstaat een sessie die zonder Token Protection niet aan het toestel gebonden is.
 
 {: .todo }
-> De scores voor de methoden van Pad A zijn voorlopig. Ze steunen op analyse en moeten bevestigd of bijgesteld worden zodra de demo's zijn uitgevoerd. De passkey-methoden van Pad C zijn getest; Pad C stelt daarvoor andere scores voor (zie [Pad C]({{ '/paden/pad-c/' | relative_url }})).
+> De scores voor de methoden van Pad A zijn voorlopig. Ze steunen op analyse en moeten bevestigd of bijgesteld worden zodra de demo's zijn uitgevoerd. De passkey-methoden van Pad C zijn getest; hun scores zijn daarmee bevestigd.
 
 ## 6.3 MFA met SMS
 
@@ -99,9 +99,9 @@ De scores gelden voor de standaardconfiguratie zonder de verdedigingen uit hoofd
 
 **Verdediging.** Zoals bij SMS; number matching aan laten staan tegen fatigue.
 
-**Quantum.** De registratie in de app steunt op een sleutelpaar, maar de zwakte is de mens en de sessie. Quantum verandert het risicoprofiel nauwelijks.
+**Quantum.** De registratie in de app steunt op een asymmetrisch sleutelpaar, zoals bij phone sign-in; dat geeft een half minpunt. De echte zwakte blijft de mens en de sessie.
 
-**Score: 4/10.** Phishing-resistance 1: beter dan OTP tegen fatigue en raden, maar niet bestand tegen een proxy. Binding 1: de goedkeuring hangt aan één geregistreerde app op één toestel. Tokenrisico 1. Quantum 1.
+**Score: 3,5/10.** Phishing-resistance 1: beter dan OTP tegen fatigue en raden, maar niet bestand tegen een proxy. Binding 1: de goedkeuring hangt aan één geregistreerde app op één toestel. Tokenrisico 1. Quantum 0,5: hetzelfde sleutelpaar in de app als bij phone sign-in.
 
 ## 6.7 Passwordless MFA
 
@@ -173,7 +173,7 @@ Wat niet lukte of niet getest is: een passkey registreren op Android 13 (externe
 
 **Quantum.** Asymmetrisch (ECDSA P-256): vandaag veilig, minpunt richting Q-day.
 
-**Score: 7,5/10.** Phishing-resistance 4. Binding 2,5: toestelgebonden, maar op een telefoon die een groter aanvalsoppervlak heeft dan een speciale chip, en met een draadloos kanaal bij cross-device gebruik. Tokenrisico 1. Quantum 0. Pad C stelt 8 voor volgens eigen criteria (zie [Pad C]({{ '/paden/pad-c/' | relative_url }})).
+**Score: 7,5/10.** Phishing-resistance 4. Binding 2,5: toestelgebonden, maar op een telefoon die een groter aanvalsoppervlak heeft dan een speciale chip, en met een draadloos kanaal bij cross-device gebruik. Tokenrisico 1. Quantum 0. Het halve punt minder dan de dongle is getest: de nabijheidscheck over Bluetooth werkte nog op 15 m achter twee muren.
 
 ## 6.10 Passkey met hardware dongle
 
@@ -198,4 +198,4 @@ De test loopt op CTAP2-niveau, rechtstreeks tegen de sleutel en zonder Entra-ten
 
 **Quantum.** Asymmetrisch: de huidige generatie sleutels verdient het minpunt.
 
-**Score: 8/10.** Phishing-resistance 4: de referentie voor phishing-resistente MFA. Binding 3: sleutel in een speciale chip, niet exporteerbaar, fysieke aanwezigheid vereist. Tokenrisico 1: de browsersessie na aanmelding is niet gebonden. Quantum 0. Pad C stelt 9 voor volgens eigen criteria (zie [Pad C]({{ '/paden/pad-c/' | relative_url }})).
+**Score: 8/10.** Phishing-resistance 4: de referentie voor phishing-resistente MFA. Binding 3: sleutel in een speciale chip, niet exporteerbaar, fysieke aanwezigheid vereist. Tokenrisico 1: de browsersessie na aanmelding is niet gebonden. Quantum 0.
