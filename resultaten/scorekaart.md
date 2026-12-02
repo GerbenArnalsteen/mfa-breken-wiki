@@ -15,7 +15,7 @@ Elke MFA-methode krijgt een score op 10. Hoe hoger, hoe moeilijker de methode te
 - **De configuratie telt even zwaar als de methode.** Een account scoort als zijn zwakste toegelaten methode: een passkey naast SMS is zo sterk als SMS. CBA zakt van 7 naar 3 door één fout in een certificaattemplate.
 
 {: .todo }
-> Alleen de scores met het label **Getest** steunen op een uitgevoerde aanval. **Voorlopig** (Pad A) en **Analyse** steunen op redenering en moeten bevestigd of bijgesteld worden zodra de demo's zijn uitgevoerd.
+> Alleen de scores met het label **Getest** steunen op een uitgevoerde aanval. **Voorlopig** (software-OTP, hardware-OTP en phone sign-in, die niet getest zijn) en **Analyse** steunen op redenering.
 
 ## Overzicht
 
@@ -79,7 +79,7 @@ Elke balk is 10 punten breed. De kleuren tonen waar de punten vandaan komen; het
 <div class="sk-detail">Phishing-resistance 1,5/4 · Binding 1,5/3 · Tokenrisico 1/2 · Quantum 0,5/1</div>
 </div>
 <div class="sk-row">
-<div class="sk-name">Authenticator-push <span class="sk-status sk-st-voorlopig">Voorlopig</span></div>
+<div class="sk-name">Authenticator-push <span class="sk-status sk-st-getest">Getest</span></div>
 <div class="sk-bar" role="img" aria-label="Authenticator-push: 3,5 op 10. Phishing-resistance 1/4 · Binding 1/3 · Tokenrisico 1/2 · Quantum 0,5/1"><span class="sk-seg sk-ph" style="width:10%" title="Phishing-resistance: 1 van 4"></span><span class="sk-seg sk-bi" style="width:10%" title="Binding: 1 van 3"></span><span class="sk-seg sk-to" style="width:10%" title="Tokenrisico: 1 van 2"></span><span class="sk-seg sk-qu" style="width:5%" title="Quantum: 0,5 van 1"></span></div>
 <div class="sk-total">3,5<span class="sk-of">/10</span></div>
 <div class="sk-detail">Phishing-resistance 1/4 · Binding 1/3 · Tokenrisico 1/2 · Quantum 0,5/1</div>
@@ -103,7 +103,7 @@ Elke balk is 10 punten breed. De kleuren tonen waar de punten vandaan komen; het
 <div class="sk-detail">Phishing-resistance 2/4 · Binding 0/3 · Tokenrisico 1/2 · Quantum 0/1</div>
 </div>
 <div class="sk-row">
-<div class="sk-name">SMS <span class="sk-status sk-st-voorlopig">Voorlopig</span></div>
+<div class="sk-name">SMS <span class="sk-status sk-st-getest">Getest</span></div>
 <div class="sk-bar" role="img" aria-label="SMS: 2 op 10. Phishing-resistance 0/4 · Binding 0/3 · Tokenrisico 1/2 · Quantum 1/1"><span class="sk-seg sk-to" style="width:10%" title="Tokenrisico: 1 van 2"></span><span class="sk-seg sk-qu" style="width:10%" title="Quantum: 1 van 1"></span></div>
 <div class="sk-total">2<span class="sk-of">/10</span></div>
 <div class="sk-detail">Phishing-resistance 0/4 · Binding 0/3 · Tokenrisico 1/2 · Quantum 1/1</div>
@@ -125,7 +125,7 @@ Drie dingen om bij het lezen te onthouden:
 
 - **Alleen 4 op 4 betekent phishing-resistent.** De methoden met 0 tot 1,5 houden een proxy niet tegen. Hun punten komen van de andere aanvallen op afstand: geen SIM-swap bij OTP, number matching tegen fatigue bij push, geen wachtwoord meer bij phone sign-in.
 - **Tokenrisico is voor alle methoden 1 op 2.** Na de aanmelding ontstaat een sessie die zonder Token Protection niet aan het toestel gebonden is. Dit criterium maakt dus geen verschil tussen de methoden.
-- **SAML, OAuth 2.0 en OIDC hebben geen eigen score.** Die protocollen bieden zelf geen phishing-resistance; de factor bepaalt de score. Dezelfde score geldt dus over de drie protocollen heen. CBA is zelf de factor en heeft daarom eigen rijen. Wat de protocoltesten zelf opleverden, staat als bevinding in 10.6.
+- **SAML, OAuth 2.0 en OIDC hebben geen eigen score.** Die protocollen bieden zelf geen phishing-resistance; de factor bepaalt de score. Dezelfde score geldt dus over de drie protocollen heen. CBA is zelf de factor en heeft daarom eigen rijen. Wat de protocoltesten zelf opleverden, staat als bevinding in 10.6. De AiTM-aanval per methode staat in 10.7.
 
 ## 10.1 Scorekaart per MFA-methode (over SAML, OAuth 2.0 en OIDC)
 
@@ -137,10 +137,10 @@ Gesorteerd van sterk naar zwak.
 | Hardware dongle | **8** | Ja | Domain binding houdt stand (`0x2E` onder het namaakdomein); aanraking vereist | Nee | 6.10, [PB-15]({{ '/playbooks/pb-15-yubikey-passkey/' | relative_url }}) | Getest |
 | Passkey in Authenticator | **7,5** | Ja | Domain binding stopt AiTM (aanmelding via Evilginx loopt vast); proximity geldt binnen BLE-bereik | Nee | 6.9, [PB-16]({{ '/playbooks/pb-16-authenticator-passkey/' | relative_url }}) | Getest |
 | Passwordless phone sign-in | **4,5** | Nee | Geen wachtwoord, wel door te sturen | Gedeeltelijk | 6.7 | Voorlopig |
-| Authenticator-push | **3,5** | Nee | Number matching stopt fatigue, geen proxy | Gedeeltelijk | 6.6 | Voorlopig |
+| Authenticator-push | **3,5** | Nee | Number matching stopt fatigue, geen proxy: sessiecookie buitgemaakt via Evilginx | Gedeeltelijk | 6.6, [Pad A]({{ '/paden/pad-a/' | relative_url }}) | Getest |
 | Hardware-OTP | **3,5** | Nee | Code is door te sturen; seed beschermd | Ja | 6.5 | Voorlopig |
 | Software-OTP | **3** | Nee | Code is door te sturen; seed kopieerbaar | Ja | 6.4 | Voorlopig |
-| SMS | **2** | Nee | Code is door te sturen; SIM-swap mogelijk | N.v.t. | 6.3 | Voorlopig |
+| SMS | **2** | Nee | Code is door te sturen: sessiecookie buitgemaakt via Evilginx; SIM-swap mogelijk | N.v.t. | 6.3, [Pad A]({{ '/paden/pad-a/' | relative_url }}) | Getest |
 
 **De passkeys zijn getest door Pad C.** De drie scores zijn daarmee bevestigd, niet gewijzigd:
 
@@ -153,7 +153,7 @@ Pad C werkte met een eigen schaal en kwam op 9, 8 en 9 (zie [Pad C]({{ '/paden/p
 
 | Configuratie | Score | Aanval geblokkeerd? | Primaire bevinding | Quantum | Onderbouwing | Status |
 |---|---|---|---|---|---|---|
-| CBA met correct beheerde PKI | **7** | Ja | Geen deelbaar geheim; sterkte hangt af van sleutelopslag | Nee | 4.1 | Analyse |
+| CBA met correct beheerde PKI | **7** | Ja: de AiTM-aanval brak op `certauth` | Geen deelbaar geheim; sterkte hangt af van sleutelopslag | Nee | 4.1, [Pad A]({{ '/paden/pad-a/' | relative_url }}) | Analyse; het AiTM-deel is getest |
 | CBA met kwetsbare template (ESC1) | **3** | Nee | Vervalst certificaat aanvaard als MFA | Nee | 4.1, [PB-10]({{ '/playbooks/pb-10-esc1/' | relative_url }}) | Getest |
 
 Met ESC1 zakt phishing-resistance van 4 naar 2 en binding van 2 naar 0, omdat iedereen met inschrijfrechten een geldig certificaat op andermans naam krijgt.
@@ -206,3 +206,29 @@ Het scoremodel is geschreven voor MFA-methoden. De protocollen krijgen daarom ge
 | OAuth 2.0 | De device-code-flow geeft de tokens aan wie de flow startte, niet aan wie aanmeldt, en werkt ongeacht de MFA-methode. Een Conditional Access-policy op de authenticatieflow blokkeert de aanval. Een refresh-token van Teams werkte ook voor Office | Getest; consent phishing en de tests op `redirect_uri`, PKCE en `state` nog open | 4.3, PB-11 tot PB-14 |
 | OIDC | Solide aan de kant van de uitgever. De beveiliging hangt af van de validatie in de applicatie: een relying party die handtekening, `aud`, `iss`, `exp` en `nonce` controleert, weigerde elk vervormd token; een die dat niet doet, aanvaardt onder meer `alg: none` | Getest | 4.4, [PB-18]({{ '/playbooks/pb-18-oidc-idtokenvalidatie/' | relative_url }}) |
 | SAML | Nog niet getest; alleen analyse | Analyse | 4.2 |
+
+## 10.7 AiTM: methode tegenover verdedigingslaag
+
+Pad A heeft de AiTM-aanval met Evilginx tegen vier methoden uitgevoerd. De uitkomst hangt af van twee assen: de sterkte van de methode, en de verdedigingslaag eromheen.
+
+**As 1 — de methode.**
+
+| MFA-methode | Resultaat van de AiTM-aanval | Waarom | Status |
+|---|---|---|---|
+| SMS | **Omzeild** | De cookie wordt gestolen ná de authenticatie; de methode doet er dan niet meer toe | Getest |
+| Authenticator-push | **Omzeild** | Goedkeuren helpt niet: de sessiecookie is een bearer-cookie en wordt gestolen | Getest |
+| Passkey (FIDO2) | **Bestand** | De WebAuthn-assertion is gebonden aan de echte origin; het domein van de proxy komt niet overeen | Getest |
+| CBA (certificaat, tenant-breed) | **Bestand** | Het clientcertificaat in mTLS kan niet door de proxy; de flow breekt op `certauth` | Getest |
+| Software-OTP, hardware-OTP, phone sign-in | Niet uitgevoerd; verwacht zoals SMS en push | Een code of goedkeuring is door te sturen | Analyse |
+| WHFB | Niet uitgevoerd; verwacht zoals de passkey | De sleutel is aan het toestel en het domein gebonden | Analyse |
+
+**As 2 — de verdedigingslaag.** Deze lagen kunnen de aanval stoppen, los van de methode.
+
+| Verdedigingslaag | Wat ze doet tegen AiTM | Status |
+|---|---|---|
+| Reputatiecontrole van de browser (SmartScreen) | Blokkeert het phishingdomein vóór de aanmelding. Edge toonde "Web Page Blocked" na herhaald gebruik van het domein | Getest (waargenomen) |
+| Phishing-resistente MFA afdwingen en zwakke methoden verwijderen | Neemt de terugval op SMS of push weg, de enige weg waarlangs AiTM naast een passkey nog slaagt | Analyse; de aanval is niet herhaald met zo'n policy |
+| Conditional Access (sign-in frequency, trusted locations, device compliance) | Kan het hergebruik van de gestolen cookie alsnog blokkeren | Analyse |
+| Token Protection (token binding) | Zou een gestolen token elders onbruikbaar maken. In onze tests van Pad B dekte Token Protection geen browsersessies (sectie 8.6), dus tegen een gestolen sessiecookie is dit niet aangetoond | Analyse |
+
+De uitwerking staat bij [Pad A]({{ '/paden/pad-a/' | relative_url }}), de aanbevelingen in [Verdediging]({{ '/verdediging/' | relative_url }}).

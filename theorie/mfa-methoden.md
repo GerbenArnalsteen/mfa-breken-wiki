@@ -33,7 +33,7 @@ Elke methode krijgt een score op 10, opgebouwd uit de vier criteria die de opdra
 De scores gelden voor de standaardconfiguratie zonder de verdedigingen uit hoofdstuk 8. Het tokenrisico is voor bijna alle methoden gelijk: na de aanmelding ontstaat een sessie die zonder Token Protection niet aan het toestel gebonden is.
 
 {: .todo }
-> De scores voor de methoden van Pad A zijn voorlopig. Ze steunen op analyse en moeten bevestigd of bijgesteld worden zodra de demo's zijn uitgevoerd. De passkey-methoden van Pad C zijn getest; hun scores zijn daarmee bevestigd.
+> De scores voor software-OTP, hardware-OTP en phone sign-in zijn voorlopig: die methoden zijn niet getest en steunen op analyse. SMS en push (Pad A) en de passkey-methoden (Pad C) zijn getest.
 
 ## 6.3 MFA met SMS
 
@@ -41,10 +41,7 @@ De scores gelden voor de standaardconfiguratie zonder de verdedigingen uit hoofd
 
 **Aanvalsoppervlak.** De code is een deelbaar geheim: via een proxy tikt de gebruiker ze gewoon door. Daarnaast kan een aanvaller het nummer laten overzetten naar een eigen simkaart (SIM-swapping), laat het telecomnetwerk in bepaalde gevallen onderschepping toe (SS7), en kan malware op de telefoon sms'en lezen.
 
-**Aanval en demo (Pad A) — Aan te vullen.** De workaround is AiTM met Evilginx3: de victim meldt aan via de proxy-URL, tikt de sms-code in, en de proxy onderschept de sessiecookie die Entra ID na de geldige MFA-stap uitgeeft. De aanvaller laadt die cookie in een eigen browser.
-
-{: .todo }
-> Door de eigenaar van Pad A: startcondities, stappen, resultaat (gelukt of mislukt) en screenshot of video van de SMS-demo.
+**Aanval en demo (Pad A) — Getest.** AiTM met Evilginx 3.3.0: de victim (`12-leerling-01`) meldt aan via de proxy-URL en tikt de sms-code in. De proxy onderschept de sessiecookie die Entra ID na de geldige MFA-stap uitgeeft. De aanvaller laadde die cookie in een schone browser en was aangemeld zonder wachtwoord en zonder MFA. Uitwerking en bewijs: [Pad A]({{ '/paden/pad-a/' | relative_url }}).
 
 **Verdediging.** SMS uitschakelen als MFA-methode; phishing-resistente MFA afdwingen met Authentication Strengths. Token Protection beperkt de schade na diefstal, maar dekt browsersessies niet (sectie 8.6).
 
@@ -58,10 +55,7 @@ De scores gelden voor de standaardconfiguratie zonder de verdedigingen uit hoofd
 
 **Aanvalsoppervlak.** De code blijft een deelbaar geheim en is via AiTM binnen het geldigheidsvenster te gebruiken. Wie de seed bemachtigt (uit een back-up, een foto van de QR-code of een gecompromitteerde telefoon) genereert zelf codes.
 
-**Aanval en demo (Pad A) — Aan te vullen.** Dezelfde AiTM-keten als bij SMS; alleen het testaccount wisselt.
-
-{: .todo }
-> Door de eigenaar van Pad A: resultaat en bewijs van de software-OTP-demo.
+**Aanval en demo (Pad A) — Analyse.** Niet uitgevoerd. De AiTM-keten is dezelfde als bij SMS, die wel getest is: ook hier tikt de gebruiker een code in op de pagina van de proxy.
 
 **Verdediging.** Zoals bij SMS. De seed beschermen met toestelversleuteling en app-vergrendeling.
 
@@ -75,10 +69,7 @@ De scores gelden voor de standaardconfiguratie zonder de verdedigingen uit hoofd
 
 **Aanvalsoppervlak.** Tegen AiTM biedt de hardware geen extra bescherming: het blijft een code die de gebruiker intikt. Het voordeel zit elders: de seed is niet via malware of een back-up te bemachtigen.
 
-**Aanval en demo (Pad A) — Aan te vullen.**
-
-{: .todo }
-> Door de eigenaar van Pad A: resultaat en bewijs van de hardware-OTP-demo.
+**Aanval en demo (Pad A) — Analyse.** Niet uitgevoerd. De AiTM-keten is dezelfde als bij SMS, die wel getest is.
 
 **Verdediging.** Zoals bij SMS.
 
@@ -92,10 +83,7 @@ De scores gelden voor de standaardconfiguratie zonder de verdedigingen uit hoofd
 
 **Aanvalsoppervlak.** Number matching beperkt MFA fatigue (blijven pushen tot de gebruiker goedkeurt) sterk. Het stopt AiTM niet: de proxy toont de gebruiker het juiste getal, want de gebruiker keurt een echte aanmelding goed die via de proxy loopt.
 
-**Aanval en demo (Pad A) — Aan te vullen.**
-
-{: .todo }
-> Door de eigenaar van Pad A: resultaat en bewijs van de push-demo, met vermelding of number matching aanstond.
+**Aanval en demo (Pad A) — Getest.** AiTM met Evilginx 3.3.0 tegen `12-leerling-02`. Number matching stond aan: de gebruiker tikte het getal van het aanmeldscherm over in de app en keurde goed. De proxy maakte de sessiecookie buit, en de aanvaller meldde ermee aan zonder wachtwoord en zonder MFA. Een verse pushmelding kwam er pas met een Conditional Access-policy met Sign-in frequency = Every time. Uitwerking en bewijs: [Pad A]({{ '/paden/pad-a/' | relative_url }}).
 
 **Verdediging.** Zoals bij SMS; number matching aan laten staan tegen fatigue.
 

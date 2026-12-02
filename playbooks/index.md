@@ -31,4 +31,4 @@ Eén pagina per aanval of test, stap voor stap uitvoerbaar. Elk playbook heeft d
 | — | [Sjabloon voor een nieuw playbook]({{ '/playbooks/sjabloon/' | relative_url }}) | | | |
 
 {: .todo }
-> Playbooks voor Pad A (AiTM tegen SMS, software-OTP, hardware-OTP en push) moeten nog toegevoegd worden.
+> Voor Pad A is er nog geen playbook. De aanvalsketen en de resultaten staan op de pagina [Pad A]({{ '/paden/pad-a/' | relative_url }}); de exacte commando's met uitvoer ontbreken nog.

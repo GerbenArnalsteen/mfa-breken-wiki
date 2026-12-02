@@ -12,7 +12,9 @@ nav_order: 7
 | Token Protection (Conditional Access) | Vereist dat het token aan een toestel gebonden is | Ja (sectie 8.2) |
 | Onbekende platformen blokkeren | Sluit de omzeiling van platformgebonden policies | Ja (sectie 8.3) |
 | MFA bij toestelregistratie | Voorkomt registratie met alleen een wachtwoord | Ja (sectie 8.4) |
-| Phishing-resistente MFA afdwingen | Stopt AiTM bij de aanmelding | Aan te vullen (Pad A) |
+| Phishing-resistente MFA (passkey, CBA) | Houdt een AiTM-proxy tegen: geen bruikbare aanmelding | Ja (Pad A en Pad C) |
+| Phishing-resistente MFA afdwingen met een authentication strength | Neemt de terugval op SMS of push weg | Analyse; de aanval is niet herhaald met zo'n policy |
+| Reputatiecontrole van de browser (SmartScreen) | Blokkeert het phishingdomein vóór de aanmelding | Waargenomen (Pad A) |
 | Compliant device vereisen | Laat alleen beheerde toestellen toe | Niet getest; analyse |
 | Gebruikerstoestemming uitschakelen (admin-consent vereist) | Een gebruiker kan niet zelf een applicatie toestemming geven; stopt consent phishing | Vastgesteld in de tenant (sectie 4.4); de aanval zelf is niet getest |
 | Validatie van het ID-token in de applicatie | Weigert vervalste, verlopen en hergebruikte tokens | Ja (sectie 4.4) |
@@ -38,13 +40,22 @@ De opdracht vraagt per MFA-methode welke aanvallen de verdedigingen blokkeren. D
 
 | MFA-methode | AiTM bij de aanmelding | Sessie of token na de aanmelding | Wat blokkeert | Status |
 |---|---|---|---|---|
-| SMS, software-OTP, hardware-OTP, push | Slaagt | Te stelen via de proxy | Phishing-resistente MFA afdwingen; Token Protection voor ondersteunde apps | Aan te vullen (Pad A) |
+| SMS, push | Slaagt: sessiecookie buitgemaakt en hergebruikt | Te stelen via de proxy | Phishing-resistente MFA afdwingen; Token Protection voor ondersteunde apps | **Getest** (Pad A) |
+| Software-OTP, hardware-OTP | Slaagt (verwacht, zoals SMS) | Te stelen via de proxy | Zoals hierboven | Analyse |
 | Passwordless phone sign-in | Slaagt | Te stelen via de proxy | Zoals hierboven | Aan te vullen |
 | WHFB | Mislukt: geen deelbaar geheim | Bruikbaar token via BrowserCore | Token Protection blokkeert BrowserCore | **Getest** |
-| Passkey in Authenticator, hardware dongle | Mislukt door domain binding; slaagt wel via een terugval op SMS of push als die toegelaten is | Browsersessie blijft ongebonden | Phishing-resistente MFA afdwingen sluit de terugval; Token Protection dekt browsersessies niet | **Getest** (Pad C) |
-| CBA | Mislukt: geen deelbaar geheim | Vervalst certificaat telt als MFA | PKI-hardening (sectie 4.1) | Getest (Pad D) |
+| Passkey in Authenticator, hardware dongle | Mislukt door domain binding; slaagt wel via een terugval op SMS of push als die toegelaten is | Browsersessie blijft ongebonden | Phishing-resistente MFA afdwingen sluit de terugval; Token Protection dekt browsersessies niet | **Getest** (Pad A en Pad C) |
+| CBA | Mislukt: de flow breekt op `certauth`, het clientcertificaat kan niet door de proxy | Vervalst certificaat telt als MFA | PKI-hardening (sectie 4.1) | **Getest** (Pad A voor AiTM, Pad D voor ESC1) |
 
 Eén beperking geldt voor alle methoden: Token Protection zoals wij het testten, dekt desktop- en mobiele apps op Windows voor een beperkt aantal resources. Een sessiecookie die een proxy uit een browser steelt, valt daarbuiten.
+
+## 8.7 Verdediging tegen AiTM
+
+Uit de tests van [Pad A]({{ '/paden/pad-a/' | relative_url }}) volgen drie aanbevelingen.
+
+- **Phishing-resistente MFA verslaat AiTM principieel.** De passkey en CBA hielden in de test stand: de passkey is cryptografisch aan de origin gebonden, en het clientcertificaat van CBA zit in een mTLS-verbinding die niet te proxyen is. De privésleutel verlaat de authenticator niet. Geen aanpassing aan de phishlet omzeilt dat. Voor WHFB geldt hetzelfde principe; dat is via de proxy niet getest (Analyse).
+- **Dwing phishing-resistente MFA af én verwijder de zwakke terugval.** AiTM breekt een passkey niet. De aanval kan alleen slagen via een zwakkere methode die nog toegelaten is (MFA-downgrade). De maatregel is dus tweeledig: phishing-resistent verplichten, en SMS en push weghalen.
+- **Leg extra lagen rond de aanmelding.** De reputatiecontrole van de browser hield het phishingdomein in onze test tegen vóór de aanmelding (SmartScreen, waargenomen). Conditional Access met sign-in frequency, trusted locations of device compliance kan het hergebruik van een gestolen cookie blokkeren (Analyse). Token Protection bindt tokens aan het toestel, maar dekte in onze tests geen browsersessies (8.6); tegen een gestolen sessiecookie is het dus niet aangetoond (Analyse).
 
 {: .todo }
 > Door de eigenaar van Pad A: de AiTM-aanvallen herhaald met een policy die phishing-resistente MFA afdwingt, met het verschil per methode.

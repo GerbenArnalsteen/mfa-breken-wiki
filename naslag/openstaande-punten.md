@@ -8,7 +8,7 @@ parent: "Naslag"
 
 | # | Punt | Eigenaar |
 |---|---|---|
-| 1 | Demoresultaten Pad A: AiTM tegen SMS, software-OTP, hardware-OTP en push | Pad A |
+| 1 | Pad A: SMS, push, passkey en CBA zijn getest en staan sinds 02/12/2026 op de pagina Pad A. Nog aan te vullen: de datum van de tests, de gebruikte phishlet, de commando's met uitvoer, en de namen van de security-groep en de Conditional Access-policy. Software-OTP en hardware-OTP zijn niet getest | Pad A |
 | 2 | OAuth-specifieke demo (device code of consent phishing): uitgevoerd of analyse? | Pad A |
 | 3 | Pad C: resultaten, screenshots, scripts en terminaluitvoer staan sinds 02/12/2026 in PB-15, PB-16 en PB-17. De 10 video's staan op de pagina Demo's. Nog aan te vullen: de proximity-mechanismen (USB, BLE, NFC) uitschrijven; het join-type en de policies bij de WHFB-test | Pad C |
 | 5 | Pad D: commando's, opstelling en screenshots staan sinds 26/11/2026 in PB-10. Nog aan te vullen: templateconfiguratie en `certipy find`, tabblad Configure van Entra CBA (factoren en mapping), stand van de Conditional Access-policy (Report-only of On), sign-in log van de aanmelding in de cloud, en de aanvraag herhalen met een gewone domeingebruiker | Pad D |
@@ -16,7 +16,7 @@ parent: "Naslag"
 | 7 | Duur van de wachtwoordblokkade (smart lockout) | Pad B |
 | 8 | Exacte namen van de policies voor het platform en de toestelregistratie controleren in de tenant | Pad B |
 | 9 | Screenshots toevoegen: run 2 (terminal), toestelrecord `attackerdevice`, policy-instellingen, pogingen 1 en 2 van de toestelregistratie | Pad B |
-| 10 | Schermopnames van alle demo's, en de links invullen op de pagina Demo's. Stand 02/12/2026: de 10 video's van Pad C staan erop; Pad A moet de zijne aanleveren; van Pad B en Pad D bestaan alleen screenshots | Allen |
+| 10 | Schermopnames van alle demo's, en de links invullen op de pagina Demo's. Stand 02/12/2026: de 10 video's van Pad C staan erop; de 5 video's van Pad A staan er ook; van Pad B en Pad D bestaan alleen screenshots | Allen |
 | 11 | AiTM herhalen met afgedwongen phishing-resistente MFA | Pad A |
 | 12 | Voorlopige scores bevestigen of bijstellen | Allen |
 | 13 | Labdiagram als afbeelding invoegen | Pad B |
@@ -39,5 +39,5 @@ De MFA-methoden worden getest via de vier paden, maar de vier protocollen (CBA, 
 | 21 | Eigenaars en deadlines voor de protocoltesten verdelen | Team |
 | 22 | `28-CA-BlockUnknownPlatform` blokkeerde op 22/11/2026 een aanvraag voor Microsoft Graph, terwijl alleen Exchange Online als doel is ingesteld (nagekeken, de documentatie klopt): de verklaring opzoeken en PB-06 aanvullen met deze bevinding (zie PB-14) | Pad B |
 | 23 | Afgehandeld op 02/12/2026: het scorevoorstel van Pad C is omgezet naar het gezamenlijke model (8, 7,5 en 8 blijven). Daarbij is push van 4 naar 3,5 gegaan (quantum gelijkgetrokken met phone sign-in), is de omschrijving van phishing-resistance verbreed en is de vuistregel "een account scoort als zijn zwakste toegelaten methode" toegevoegd. Nog door het team na te lezen | Allen |
-| 24 | Evilginx-test tegen het passkey-account (D3 in PB-16): video's en cookie-replay koppelen, en de test documenteren in een playbook van Pad A | Pad A, Pad C |
+| 24 | Evilginx-test tegen een passkey: gedocumenteerd op de pagina Pad A (02/12/2026). De video staat op de pagina Demo's. Nog te doen: een playbook met de commando's | Pad A, Pad C |
 | 25 | Optioneel voor Pad C: RDP-demo (WebAuthn-redirectie). Een BLE-relay hoeft niet: de opdrachtgever bevestigde op 26/11/2026 dat de analyse volstaat | Pad C |

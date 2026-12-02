@@ -7,11 +7,11 @@ nav_order: 9
 
 Alle video-opnames van de tests op één plaats. De opdracht vraagt per MFA-methode een schermopname of live-demo; deze pagina houdt bij welke er zijn en waar ze staan.
 
-De video's staan niet in de wiki zelf: ze zijn te groot voor de repository en staan op Google Drive. Per video staat hier wat je ziet, bij welke test ze hoort en de link; die opent de video in de speler van Google Drive. Het overzicht van alle demo's met startcondities en resultaat staat in het [demo-overzicht]({{ '/naslag/demo-overzicht/' | relative_url }}).
+De grote video's (Pad C) staan op Google Drive: per video staat hier wat je ziet, bij welke test ze hoort en de link, die de video opent in de speler van Google Drive. De kleinere video's (Pad A) staan in de wiki zelf en spelen op deze pagina af. Het overzicht van alle demo's met startcondities en resultaat staat in het [demo-overzicht]({{ '/naslag/demo-overzicht/' | relative_url }}).
 
 | Pad | Video's | Status |
 |---|---|---|
-| A — AiTM via de browser | Evilginx tegen SMS, push en het passkey-account; cookie-replay | Opgenomen door Pad A, nog aan te leveren |
+| A — AiTM via de browser | 5 video's: SMS, push, passkey, CBA en een valkuil | Beschikbaar |
 | B — Tokendiefstal en WHFB | — | Alleen screenshots; schermopnames nog te maken |
 | C — Passkeys | 10 video's | Beschikbaar |
 | D — PKI en CBA | — | Alleen screenshots; schermopnames nog te maken |
@@ -42,7 +42,7 @@ Playbook: [PB-16]({{ '/playbooks/pb-16-authenticator-passkey/' | relative_url }}
 | `AuthTestC_afstand_30mGSM.mp4` | C2 | Dezelfde poging, gezien vanaf de iPhone: de telefoon blijft hangen na het scannen | Mislukt | 321 MB | [Bekijk de video](https://drive.google.com/file/d/1hrrPpdV9Tlf7cbpFP6SPi5NJwDWE1p3s/view) |
 | `AuthTestD2_ander_domein.mp4` | D2 | Aanmelden op webauthn.io: de iPhone scant de QR-code maar biedt de passkey niet aan | Passkey niet aangeboden | 50 MB | [Bekijk de video](https://drive.google.com/file/d/1i1CJVfnaCXHejmurJhP_qz-QI6MA-mpR/view) |
 
-De Evilginx-test tegen het passkey-account (D3) is opgenomen door Pad A en staat onder Pad A.
+De Evilginx-test tegen een passkey-account is opgenomen door Pad A en staat hieronder bij Pad A.
 
 ### WHFB als passkey
 
@@ -50,8 +50,37 @@ Playbook: [PB-17]({{ '/playbooks/pb-17-whfb-passkey/' | relative_url }}). Van de
 
 ## Pad A — AiTM via de browser
 
-{: .todo }
-> Door de eigenaar van Pad A: de video's van de Evilginx-tests (SMS, push, het passkey-account) en van de cookie-replay toevoegen.
+Uitwerking: [Pad A]({{ '/paden/pad-a/' | relative_url }}). De screenshots bij deze tests staan op die pagina als figuren A.1 tot A.5. Deze video's zijn klein genoeg om in de wiki zelf te staan en spelen hier rechtstreeks af.
+
+### SMS
+
+De AiTM-aanval tegen SMS van begin tot eind: aanmelden via de proxy, de cookie buitmaken en hergebruiken. Resultaat: **MFA omzeild**.
+
+<video controls preload="metadata" style="width:100%;max-width:760px" src="{{ '/assets/video/pada-sms.mp4' | relative_url }}"></video>
+
+### Authenticator-push
+
+Dezelfde aanval tegen Authenticator-push, met een verse pushmelding. Resultaat: **MFA omzeild**.
+
+<video controls preload="metadata" style="width:100%;max-width:760px" src="{{ '/assets/video/pada-push.mp4' | relative_url }}"></video>
+
+### Passkey
+
+Aanmelden met een passkey via de proxy: de poging faalt op de WebAuthn-stap. Resultaat: **Aanval mislukt**.
+
+<video controls preload="metadata" style="width:100%;max-width:760px" src="{{ '/assets/video/pada-passkey.mp4' | relative_url }}"></video>
+
+### CBA
+
+Aanmelden met certificaat-eerst via de proxy: de flow breekt op `certauth`. Resultaat: **Aanval mislukt**.
+
+<video controls preload="metadata" style="width:100%;max-width:760px" src="{{ '/assets/video/pada-cba.mp4' | relative_url }}"></video>
+
+### Valkuil: onthouden MFA
+
+Illustratie bij valkuil 28: door onthouden MFA ("previously satisfied") komt er geen nieuwe pushmelding. Dit is niet de demo van de push-aanval zelf. Resultaat: **Valkuil**.
+
+<video controls preload="metadata" style="width:100%;max-width:760px" src="{{ '/assets/video/pada-push-remembered-mfa.mp4' | relative_url }}"></video>
 
 ## Pad B — tokendiefstal en WHFB
 

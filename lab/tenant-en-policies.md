@@ -39,3 +39,18 @@ Deze drie policies zijn aangemaakt voor hoofdstuk 8. Ze zijn alleen op de eigen 
 | `28-CA-BlockDeviceCode` | `28_tu_whbf` | All resources | Authentication flows: Device code flow | Grant: Block access |
 
 De laatste policy is toegevoegd op 22/11/2026 voor de protocoltest van OAuth 2.0 ([PB-12]({{ '/playbooks/pb-12-device-code-blokkeren/' | relative_url }})).
+
+## 3.6 Instellingen voor de AiTM-tests (Pad A)
+
+De tenant dwong voor iedereen certificaat-eerst af (CBA). Via de proxy breekt die flow op `certauth.login.microsoftonline.com`, zodat SMS en push niet te bereiken waren. Voor de tests van [Pad A]({{ '/paden/pad-a/' | relative_url }}) zijn daarom twee dingen ingesteld, allebei alleen voor de eigen testaccounts.
+
+| Instelling | Waarde | Reden |
+|---|---|---|
+| CBA-eis | Tenant-breed: certificaat-eerst voor alle gebruikers | Bestond al; niet door ons ingesteld |
+| Uitsluiting van de CBA-eis | Een security-groep met de testaccounts (`12-leerling-01`, `12-leerling-02`, `12-leerling-03`) | Zonder uitsluiting loopt elke aanmelding via `certauth` en komt de proxy niet tot bij SMS of push |
+| Conditional Access-policy voor de testgroep | Gebruikers: de testgroep. Grant: Require multifactor authentication. Session: Sign-in frequency = Every time | Vangt de MFA-eis op die door de uitsluiting kan wegvallen, en dwingt bij elke aanmelding een verse MFA-stap af |
+
+**Een uitsluiting van de CBA-policy kan onbedoeld de hele MFA-eis wegnemen.** Daarom staat er een aparte policy die gewone MFA vereist. De instelling Sign-in frequency = Every time lost ook het probleem op dat er geen nieuwe pushmelding kwam omdat de MFA "previously satisfied" was (valkuil 28).
+
+{: .todo }
+> Door de eigenaar van Pad A: de namen van de security-groep en van de Conditional Access-policy, en op welke target resources de policy gericht is.

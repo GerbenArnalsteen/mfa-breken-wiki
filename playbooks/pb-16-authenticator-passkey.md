@@ -72,7 +72,7 @@ Twee kanttekeningen bij deze tests:
 | D2 — ander domein | Aanmelden op webauthn.io | Met gebruikersnaam weigert de server ("no registered credentials"). Zonder gebruikersnaam gaat de vraag naar de authenticator: de iPhone scant de QR-code via BLE, maar **biedt de passkey niet aan** | Figuur 16.18, `AuthTestD2_ander_domein.mp4` |
 | D3 — echte AiTM-proxy | Aanmelden via de Evilginx-proxy van Pad A | **Passkey-account geblokkeerd**: Microsoft forceert via de proxy de passkey-flow, die faalt op het verkeerde domein. De pagina loopt vast, er is geen aanmelding | Video en replay bij Pad A |
 
-**D3, de tegenproef.** Op accounts zonder passkey (`12-leerling01` en `12-leerling02`) slaagde de aanval via dezelfde proxy wel: SMS en push leidden tot een buitgemaakte, herbruikbare sessiecookie.
+**D3, de tegenproef.** Op accounts zonder passkey (`12-leerling-01` en `12-leerling-02`) slaagde de aanval via dezelfde proxy wel: SMS en push leidden tot een buitgemaakte, herbruikbare sessiecookie.
 
 **Conclusie.** De passkey is gebonden aan de Relying Party ID `login.microsoft.com`. Op een ander domein biedt de iPhone de passkey niet aan, ook niet als de vraag via de hybrid-flow rechtstreeks bij de authenticator terechtkomt. Een phishingproxy kan dit credential dus niet gebruiken. Het gedrag is gelijk aan dat van de YubiKey ([PB-15]({{ '/playbooks/pb-15-yubikey-passkey/' | relative_url }})), maar nu aangetoond in een echte browser- en telefoonflow. De passkey is bovendien device-bound: ze synchroniseert niet via iCloud en verlaat het toestel niet.
 
