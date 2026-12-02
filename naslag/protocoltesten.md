@@ -23,7 +23,7 @@ Dit document zet per protocol op een rij wat er al is, wat er nog moet gebeuren 
 | CBA | ESC1 uitgevoerd in Pad D, on-prem en cloud | Getest, grotendeels gedocumenteerd (PB-10) | Templateconfiguratie, CBA-binding, sign-in log; controletest met correcte PKI |
 | SAML | Theorie en analyse (4.2) | Alleen analyse | Een test-SP en tests op de assertion en de handtekeningvalidatie |
 | OAuth 2.0 | Tokenkant (Pad B) en protocoltest op 22/11/2026: device code, familietokens, wachtwoord-flow (PB-11 tot PB-14) | Grotendeels getest | Consent phishing en de tests op redirect, PKCE en `state` (eigen app-registratie nodig) |
-| OIDC | Alleen theorie (4.4) | Alleen analyse | Een testapp en tests op de validatie van het ID-token |
+| OIDC | Eigen relying party en aanvalsharnas op 02/12/2026: validatie van het ID-token, `nonce`, verwarring tussen ID-token en access-token (PB-18) | Getest | De controle op `state`; een test tegen een externe bibliotheek |
 
 ## Randvoorwaarden
 
@@ -101,6 +101,8 @@ Voor SAML en OAuth zijn app-registraties of enterprise apps nodig. Eerst nagaan 
 
 **Playbooks (Pad B).** 3.1–3.2: [PB-11]({{ '/playbooks/pb-11-device-code-phishing/' | relative_url }}); 3.3: [PB-12]({{ '/playbooks/pb-12-device-code-blokkeren/' | relative_url }}); 3.8: [PB-13]({{ '/playbooks/pb-13-foci/' | relative_url }}); 3.7 en OIDC 4.2: [PB-14]({{ '/playbooks/pb-14-tokens-en-scopes/' | relative_url }}). Voor 3.4–3.6 is een eigen app-registratie nodig; die volgen later.
 
+**Stand op 02/12/2026.** 3.5 is vastgesteld tijdens de OIDC-test: gebruikerstoestemming staat uit in de tenant, een nieuwe applicatie heeft admin-consent nodig ([PB-18]({{ '/playbooks/pb-18-oidc-idtokenvalidatie/' | relative_url }})). Consent phishing (3.4) is daardoor niet uitvoerbaar zonder een beheerder.
+
 **Stand op 22/11/2026.** PB-11 tot PB-14 zijn uitgevoerd. 3.1–3.3, 3.7 en 3.8 zijn daarmee getest, net als OIDC 4.2. Paragraaf 4.3 van het rapport is bijgewerkt (3.9). Open blijven 3.4–3.6 (consent phishing, `redirect_uri`, PKCE en `state`).
 
 **Af wanneer:** minstens 3.1–3.3 en 3.6 zijn uitgevoerd met screenshots. 3.4 is sterk aanbevolen; als de tenant het blokkeert volstaat 3.5.
@@ -109,9 +111,9 @@ Voor SAML en OAuth zijn app-registraties of enterprise apps nodig. Eerst nagaan 
 
 ## 4. OIDC
 
-**Al gedaan.** Alleen theorie. De AiTM-demo van Pad A loopt wel over OIDC, maar test de MFA-methode en niet het protocol.
+**Stand op 02/12/2026: getest.** Pad C heeft 4.1 tot 4.6 uitgevoerd met een eigen relying party en een aanvalsharnas; de uitwerking staat in [PB-18]({{ '/playbooks/pb-18-oidc-idtokenvalidatie/' | relative_url }}) en paragraaf 4.4 is bijgewerkt (4.7). De sterke relying party weigerde elk vervormd token, de bewust zwakke aanvaardde alles. Niet uitgevoerd uit 4.4: de test op `state`. De testapp draaide lokaal en niet op een lab-VM.
 
-**Nog te doen.**
+**De taken.**
 
 | # | Taak | Resultaat |
 |---|---|---|
@@ -133,7 +135,7 @@ De scorekaart (10.1) scoort nu alleen de MFA-methoden en behandelt SAML, OAuth 2
 
 - SAML, OAuth 2.0 en OIDC krijgen elk een eigen rij of tabel met de bevindingen van de protocoltest, zoals CBA nu al heeft.
 - De OAuth-aanvallen (device code, consent) werken ongeacht de MFA-methode. Dat past niet in de tabel per methode en hoort in de protocoltabel.
-- Het scoremodel (6.2) is geschreven voor MFA-methoden. Te beslissen of dezelfde vier criteria ook voor een protocol bruikbaar zijn, of dat de protocollen een bevinding zonder cijfer krijgen.
+- Het scoremodel (6.2) is geschreven voor MFA-methoden. Beslist door het team: de protocollen krijgen een bevinding zonder cijfer. Die bevindingen staan in sectie 10.6 van de scorekaart.
 
 ## Voorgestelde volgorde
 
@@ -151,4 +153,4 @@ De scorekaart (10.1) scoort nu alleen de MFA-methoden en behandelt SAML, OAuth 2
 | CBA | Pad D | Te bepalen |
 | SAML | Te bepalen | Te bepalen |
 | OAuth 2.0 | Pad B | Te bepalen |
-| OIDC | Te bepalen | Te bepalen |
+| OIDC | Pad C | Afgerond op 02/12/2026 |

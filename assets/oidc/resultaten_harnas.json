@@ -1,0 +1,66 @@
+[
+  {
+    "test": "1. Geldig token (basislijn)",
+    "testplan": "4.2",
+    "strict": "AANVAARD",
+    "strict_reden": "STRICT: token geldig",
+    "zwak": "AANVAARD",
+    "zwak_reden": "ZWAK: geen validatie -> token geaccepteerd"
+  },
+  {
+    "test": "2. Verkeerde handtekening",
+    "testplan": "4.3",
+    "strict": "geweigerd",
+    "strict_reden": "STRICT geweigerd: InvalidSignatureError: Signature verification failed",
+    "zwak": "AANVAARD",
+    "zwak_reden": "ZWAK: geen validatie -> token geaccepteerd"
+  },
+  {
+    "test": "3. alg:none",
+    "testplan": "4.3",
+    "strict": "geweigerd",
+    "strict_reden": "STRICT geweigerd: token-header heeft geen 'kid' (bv. alg:none)",
+    "zwak": "AANVAARD",
+    "zwak_reden": "ZWAK: geen validatie -> token geaccepteerd"
+  },
+  {
+    "test": "4. Verkeerde aud (andere app)",
+    "testplan": "4.3",
+    "strict": "geweigerd",
+    "strict_reden": "STRICT geweigerd: InvalidAudienceError: Audience doesn't match",
+    "zwak": "AANVAARD",
+    "zwak_reden": "ZWAK: geen validatie -> token geaccepteerd"
+  },
+  {
+    "test": "5. Verkeerde iss",
+    "testplan": "4.3",
+    "strict": "geweigerd",
+    "strict_reden": "STRICT geweigerd: InvalidIssuerError: Invalid issuer",
+    "zwak": "AANVAARD",
+    "zwak_reden": "ZWAK: geen validatie -> token geaccepteerd"
+  },
+  {
+    "test": "6. Verlopen token (exp < nu)",
+    "testplan": "4.3",
+    "strict": "geweigerd",
+    "strict_reden": "STRICT geweigerd: ExpiredSignatureError: Signature has expired",
+    "zwak": "AANVAARD",
+    "zwak_reden": "ZWAK: geen validatie -> token geaccepteerd"
+  },
+  {
+    "test": "7. Nonce ontbreekt",
+    "testplan": "4.4",
+    "strict": "geweigerd",
+    "strict_reden": "STRICT geweigerd: nonce komt niet overeen (replay/CSRF)",
+    "zwak": "AANVAARD",
+    "zwak_reden": "ZWAK: geen validatie -> token geaccepteerd"
+  },
+  {
+    "test": "8. Verkeerde nonce",
+    "testplan": "4.4",
+    "strict": "geweigerd",
+    "strict_reden": "STRICT geweigerd: nonce komt niet overeen (replay/CSRF)",
+    "zwak": "AANVAARD",
+    "zwak_reden": "ZWAK: geen validatie -> token geaccepteerd"
+  }
+]

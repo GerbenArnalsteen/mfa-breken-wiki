@@ -125,7 +125,7 @@ Drie dingen om bij het lezen te onthouden:
 
 - **Alleen 4 op 4 betekent phishing-resistent.** De methoden met 0 tot 1,5 houden een proxy niet tegen. Hun punten komen van de andere aanvallen op afstand: geen SIM-swap bij OTP, number matching tegen fatigue bij push, geen wachtwoord meer bij phone sign-in.
 - **Tokenrisico is voor alle methoden 1 op 2.** Na de aanmelding ontstaat een sessie die zonder Token Protection niet aan het toestel gebonden is. Dit criterium maakt dus geen verschil tussen de methoden.
-- **SAML, OAuth 2.0 en OIDC hebben geen eigen score.** Die protocollen bieden zelf geen phishing-resistance; de factor bepaalt de score. Dezelfde score geldt dus over de drie protocollen heen. CBA is zelf de factor en heeft daarom eigen rijen.
+- **SAML, OAuth 2.0 en OIDC hebben geen eigen score.** Die protocollen bieden zelf geen phishing-resistance; de factor bepaalt de score. Dezelfde score geldt dus over de drie protocollen heen. CBA is zelf de factor en heeft daarom eigen rijen. Wat de protocoltesten zelf opleverden, staat als bevinding in 10.6.
 
 ## 10.1 Scorekaart per MFA-methode (over SAML, OAuth 2.0 en OIDC)
 
@@ -196,3 +196,13 @@ De vuistregel geldt ook buiten passkeys: WHFB naast een werkend wachtwoord, en C
 - **Er is een scherpe grens tussen 4,5 en 7.** Aan de ene kant staan de methoden met een deelbaar geheim of een goedkeuring, aan de andere kant de methoden met een domeingebonden sleutel. Het verschil zit bijna volledig in phishing-resistance en binding.
 - **Geen enkele methode haalt 10.** De sterkste methoden verliezen een punt op tokenrisico, omdat de sessie na de aanmelding zonder extra policy niet gebonden is, en een punt op quantum.
 - **Configuratie weegt zwaarder dan de methode.** CBA zakt van 7 naar 3 door één fout in een template. WHFB zou stijgen met Token Protection en zonder wachtwoord-terugval. Een passkey naast SMS of push beschermt het account niet tegen een proxy (10.4).
+
+## 10.6 Protocollen: bevinding, geen cijfer
+
+Het scoremodel is geschreven voor MFA-methoden. De protocollen krijgen daarom geen cijfer, maar een bevinding. CBA is de uitzondering: het is zelf de factor en staat in 10.2.
+
+| Protocol | Bevinding | Status | Onderbouwing |
+|---|---|---|---|
+| OAuth 2.0 | De device-code-flow geeft de tokens aan wie de flow startte, niet aan wie aanmeldt, en werkt ongeacht de MFA-methode. Een Conditional Access-policy op de authenticatieflow blokkeert de aanval. Een refresh-token van Teams werkte ook voor Office | Getest; consent phishing en de tests op `redirect_uri`, PKCE en `state` nog open | 4.3, PB-11 tot PB-14 |
+| OIDC | Solide aan de kant van de uitgever. De beveiliging hangt af van de validatie in de applicatie: een relying party die handtekening, `aud`, `iss`, `exp` en `nonce` controleert, weigerde elk vervormd token; een die dat niet doet, aanvaardt onder meer `alg: none` | Getest | 4.4, [PB-18]({{ '/playbooks/pb-18-oidc-idtokenvalidatie/' | relative_url }}) |
+| SAML | Nog niet getest; alleen analyse | Analyse | 4.2 |

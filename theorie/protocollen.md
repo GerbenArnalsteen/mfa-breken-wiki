@@ -109,7 +109,7 @@ Microsoft heeft remmen in de flow gebouwd: de codepagina waarschuwt voor codes u
 
 *Wachtwoord-flow.* De wachtwoord-flow (Resource Owner Password Credentials) heeft geen aanmeldpagina en kan dus geen MFA vragen; RFC 9700 raadt ze af. Op 12/11/2026 werkte ze in de tenant voor een account zonder MFA-eis. Op 22/11/2026 werd ze geblokkeerd door de platformpolicy uit hoofdstuk 8, omdat roadtx geen besturingssysteem meldt. Opvallend is dat die policy alleen op Exchange Online gericht is en toch een aanvraag voor Microsoft Graph blokkeerde; de verklaring is niet geverifieerd.
 
-*Niet getest.* Consent phishing en de tests op `redirect_uri`, PKCE en `state` vragen een eigen app-registratie en zijn nog niet uitgevoerd (zie het [Testplan protocollen]({{ '/naslag/protocoltesten/' | relative_url }})).
+*Niet getest.* Consent phishing en de tests op `redirect_uri`, PKCE en `state` vragen een eigen app-registratie en zijn nog niet uitgevoerd (zie het [Testplan protocollen]({{ '/naslag/protocoltesten/' | relative_url }})). Wel vastgesteld bij de OIDC-test van 02/12/2026: gebruikerstoestemming staat uit in de tenant, zodat een nieuwe applicatie admin-consent nodig heeft ([PB-18]({{ '/playbooks/pb-18-oidc-idtokenvalidatie/' | relative_url }})). De verdediging tegen consent phishing staat dus al aan.
 
 **Verdediging.** De device-code-flow blokkeren met Conditional Access voor iedereen die ze niet nodig heeft; platformen en clients beperken; sign-in logs bewaken op "Device code flow" en op een wissel van user agent binnen één sessie; gebruikers leren dat een onverwachte code nooit ingevoerd of goedgekeurd wordt. Token Protection bindt de sessie aan het toestel, maar gold in de test niet voor deze flow.
 
@@ -119,21 +119,50 @@ Microsoft heeft remmen in de flow gebouwd: de codepagina waarschuwt voor codes u
 
 ## 4.4 OpenID Connect (OIDC)
 
-**Werking.** OIDC is een dunne authenticatielaag bovenop OAuth 2.0. Naast het access-token krijgt de applicatie een ID-token: een ondertekende JWT met claims over de gebruiker (identiteit, uitgever, tijdstip, `nonce`). Entra ID gebruikt OIDC als het moderne SSO-protocol.
+**Werking.** OIDC is een dunne authenticatielaag bovenop OAuth 2.0. Na de authorization-code-flow krijgt de applicatie naast het access-token een ID-token: een ondertekende JWT met claims over de gebruiker en de aanmelding. De belangrijkste zijn `iss` (de uitgever), `aud` (voor welke applicatie), `sub` (de gebruiker), `exp` (de geldigheid) en `nonce` (gekoppeld aan één aanmeldverzoek). De applicatie, de relying party (RP), gebruikt het ID-token als bewijs dat de gebruiker is aangemeld. Entra ID gebruikt OIDC als het moderne SSO-protocol.
 
-**Aanvalsoppervlak.**
+**Aanvalsoppervlak.** Entra geeft een correct ondertekend ID-token. De zwakte zit bij de applicatie die het token moet valideren.
 
-- *Zwakke validatie van het ID-token:* handtekening, uitgever (`iss`), doelgroep (`aud`), vervaltijd of `nonce` niet controleren; `alg: none` aanvaarden.
-- *Erfenis van OAuth:* redirect-manipulatie, consent phishing en tokendiefstal gelden ook hier.
-- *AiTM:* de browser-flow is via een reverse proxy te onderscheppen.
+| Zwakte in de applicatie | Gevolg |
+|---|---|
+| Handtekening niet gecontroleerd | Een vervalst token wordt aanvaard |
+| `alg: none` aanvaard | Een token zonder handtekening wordt aanvaard |
+| `aud` niet gecontroleerd | Een token voor een andere applicatie wordt aanvaard |
+| `iss` niet gecontroleerd | Een token van een vreemde uitgever wordt aanvaard |
+| `exp` niet gecontroleerd | Een verlopen token wordt aanvaard |
+| `nonce` niet gecontroleerd | Hergebruik en injectie van een token uit een andere aanmelding |
+| ID-token en access-token verward | Het verkeerde token dient als identiteitsbewijs |
 
-**Uitwerking.** OIDC is het protocol waarover de AiTM-aanval van Pad A loopt: de proxy onderschept de sessiecookie en tokens na een geldige aanmelding.
+Daarnaast erft OIDC de zwaktes van OAuth (redirect-manipulatie, consent phishing, tokendiefstal), en is de browser-flow via een reverse proxy te onderscheppen.
 
-Het ID-token zelf is op 22/11/2026 bekeken in [PB-14]({{ '/playbooks/pb-14-tokens-en-scopes/' | relative_url }}). Het ID-token uit een device-code-aanmelding met roadtx was niet ondertekend (`alg: none`), had de client-ID van de applicatie als `aud` en bevatte geen `nonce`. De validatie van het ID-token door een applicatie is nog niet getest (zie het [Testplan protocollen]({{ '/naslag/protocoltesten/' | relative_url }})).
+**Uitgevoerde aanvallen — Getest.** Op 02/12/2026 getest met een eigen relying party in twee standen, sterk en bewust zwak, en een harnas dat vervormde tokens aanbiedt. De volledige uitwerking staat in [PB-18]({{ '/playbooks/pb-18-oidc-idtokenvalidatie/' | relative_url }}).
+
+| Test | Wat het toont | Sterke RP | Zwakke RP |
+|---|---|---|---|
+| Verkeerde handtekening, `alg: none` | De applicatie vertrouwt de header of controleert de handtekening niet | Geweigerd | Aanvaard |
+| Verkeerde `aud`, verkeerde `iss` | Een token van een andere applicatie of uitgever | Geweigerd | Aanvaard |
+| Verlopen token (`exp`) | Geen controle op de geldigheid | Geweigerd | Aanvaard |
+| `nonce` ontbreekt of is fout | Hergebruik of injectie van een token | Geweigerd | Aanvaard |
+| ID-token aanbieden aan Microsoft Graph | Het ID-token is geen sleutel voor een API | HTTP 401, `InvalidAuthenticationToken` | — |
+| Access-token aanbieden aan de RP | Het access-token is geen identiteitsbewijs | Geweigerd | — |
+
+De sterke RP aanvaardde alleen een echt, geldig token. Het echte Entra-token werd aanvaard met de juiste `aud` en geweigerd zodra de RP een andere `aud` verwachtte. De zwakke RP slaat elke controle over en aanvaardde daardoor elk vervormd token; dat toont het gevolg van ontbrekende validatie, niet een fout in een bestaande applicatie.
+
+Het ID-token zelf heeft geen bescherming tegen hergebruik: de sterke RP aanvaardde hetzelfde geldige token twee keer. Wat hergebruik in de flow tegenhoudt, is de `nonce`.
+
+Eerder, op 22/11/2026, is het ID-token uit een device-code-aanmelding met roadtx bekeken in [PB-14]({{ '/playbooks/pb-14-tokens-en-scopes/' | relative_url }}). Dat token was niet ondertekend (`alg: none`), had de client-ID van de applicatie als `aud` en bevatte geen `nonce`.
+
+*Niet getest.* De controle op `state`, een test tegen een externe OIDC-bibliotheek en het uitwisselen van tokens tussen twee echte applicaties. De zwakke stand is alleen in het harnas getest; er is geen vervalst token in de draaiende applicatie geïnjecteerd.
+
+OIDC is ook het protocol waarover de AiTM-aanval van Pad A loopt: de proxy onderschept de sessiecookie en tokens na een geldige aanmelding. Die aanval test de MFA-methode, niet het protocol.
 
 {: .todo }
 > Door de eigenaar van Pad A: het resultaat van de AiTM-demo over OIDC (welke cookies en tokens zijn onderschept, hoe is de sessie hergebruikt), met screenshots.
 
-**Phishing-resistance.** Zoals bij OAuth en SAML: de sterkte hangt af van de gebruikte factor en van Conditional Access met token binding.
+**Verdediging.** Een beproefde OIDC-bibliotheek gebruiken met de validatie van handtekening en claims (`aud`, `iss`, `exp`) aan, het toegelaten algoritme vastleggen, en de `nonce` controleren. In onze tenant vroeg de testapp bovendien om admin-consent, omdat gebruikerstoestemming uitstaat: een gebruiker kan niet zelf een applicatie toestemming geven. Dat is de verdediging tegen consent phishing (zie 4.3).
 
-**Quantum.** De handtekeningen op het ID-token (RSA/ECDSA) zijn post-quantum kwetsbaar. OIDC evolueert actief, waardoor een overstap naar post-quantum handtekeningen realistischer is dan bij SAML.
+**Phishing-resistance.** OIDC is zelf geen verdediging tegen phishing; de sterkte hangt af van de gebruikte factor en van Conditional Access met token binding. De binding van het ID-token aan `aud` en `nonce` voorkomt wel dat een token voor een andere applicatie of een andere aanmelding wordt hergebruikt.
+
+**Quantum.** Entra ondertekent het ID-token met RS256, asymmetrische cryptografie die kwetsbaar is voor Shor. De validatie van de claims blijft dezelfde; alleen het handtekeningalgoritme moet op termijn post-quantum worden. OIDC evolueert actief, waardoor die overstap realistischer is dan bij SAML.
+
+**Bevinding.** Protocollen krijgen een bevinding, geen cijfer. OIDC is solide aan de kant van de uitgever; de beveiliging in de praktijk hangt af van correcte validatie van het token in de applicatie. Een RP die handtekening, `aud`, `iss`, `exp` en `nonce` controleert, weerstond alle geteste aanvallen.

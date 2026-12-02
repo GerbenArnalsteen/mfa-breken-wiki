@@ -19,12 +19,16 @@ parent: "Naslag"
 | ESC1 | Misconfiguratie in AD CS waarbij de aanvrager zelf de naam op het certificaat kiest |
 | FIDO2 / WebAuthn | Standaarden voor aanmelden met een domeingebonden sleutelpaar |
 | Hybrid-flow | Aanmelden op een pc met een passkey op de telefoon: een QR-code, een nabijheidscheck over Bluetooth en een versleutelde tunnel via het internet |
+| ID-token | Ondertekende JWT waarmee OIDC aan een applicatie bewijst dat de gebruiker is aangemeld |
+| JWKS | De publieke sleutels van de uitgever, waarmee een applicatie de handtekening op een token controleert |
 | MFA | Multifactorauthenticatie |
+| Nonce | Eenmalige waarde die een ID-token aan één aanmeldverzoek koppelt |
 | OIDC | OpenID Connect: authenticatielaag bovenop OAuth 2.0 |
 | Passkey | FIDO2-sleutelpaar waarmee je zonder wachtwoord aanmeldt |
 | PRT | Primary Refresh Token: toestelgebonden token dat SSO geeft naar alle Entra-applicaties |
 | Proximity check | Controle dat de gebruiker of het toestel fysiek aanwezig is: een aanraking bij een USB-sleutel, Bluetooth-bereik bij een passkey op de telefoon |
 | rpId en rpIdHash | Relying Party ID: het domein waaraan een passkey gebonden is. De rpIdHash is de SHA-256 daarvan en zit in elke handtekening |
+| Relying party (RP) | De applicatie die op de aanmelding bij de identiteitsprovider vertrouwt en het token moet valideren |
 | Refresh-token | Langlevend token waarmee nieuwe access-tokens worden opgehaald |
 | Smart lockout | Mechanisme in Entra ID dat een account tijdelijk vergrendelt na foute wachtwoorden |
 | Token Protection | Conditional Access-controle die eist dat een token aan een toestel gebonden is |

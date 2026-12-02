@@ -59,6 +59,7 @@ flowchart LR
 - **MFA eisen bij toestelregistratie stopt de registratie-aanval,** behalve voor tokens die al vóór de policy waren uitgegeven (sectie 8.4).
 - **Een WHFB-PIN van 4 cijfers is in de geteste configuratie beter beschermd dan een wachtwoord van 12 tekens.** De TPM vergrendelde na 31 foute pogingen en liet daarna één poging per 10 minuten toe; de PIN is alleen bruikbaar op het toestel zelf. Het wachtwoord werd na 10 foute pogingen in de cloud vergrendeld en is vanop afstand aan te vallen. Wel bleef het wachtwoord werken terwijl de PIN vergrendeld was (hoofdstuk 7).
 - **Passkeys zijn niet gephisht, maar de terugval wel.** De YubiKey, de passkey in Authenticator en WHFB weigerden alle drie een ander domein; een aanmelding via de AiTM-proxy liep vast. Accounts met alleen SMS of push waren via dezelfde proxy wel te kapen. De nabijheidscheck over Bluetooth wordt afgedwongen, maar werkte nog op 15 meter achter twee muren (sectie 6.9 en 6.10).
+- **OIDC is zo sterk als de applicatie die het token controleert.** Een eigen relying party die handtekening, `aud`, `iss`, `exp` en `nonce` controleert, weigerde elk vervormd ID-token. Dezelfde applicatie zonder die controles aanvaardde alles, ook een token zonder handtekening (sectie 4.4).
 - **Een vervalst certificaat telde als MFA.** Via een kwetsbare certificaattemplate (ESC1) in AD CS werd een certificaat op naam van een andere gebruiker uitgegeven, waarmee zowel on-prem als in Entra ID werd aangemeld (sectie 4.1).
 
 

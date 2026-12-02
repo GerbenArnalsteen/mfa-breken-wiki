@@ -14,6 +14,8 @@ nav_order: 7
 | MFA bij toestelregistratie | Voorkomt registratie met alleen een wachtwoord | Ja (sectie 8.4) |
 | Phishing-resistente MFA afdwingen | Stopt AiTM bij de aanmelding | Aan te vullen (Pad A) |
 | Compliant device vereisen | Laat alleen beheerde toestellen toe | Niet getest; analyse |
+| Gebruikerstoestemming uitschakelen (admin-consent vereist) | Een gebruiker kan niet zelf een applicatie toestemming geven; stopt consent phishing | Vastgesteld in de tenant (sectie 4.4); de aanval zelf is niet getest |
+| Validatie van het ID-token in de applicatie | Weigert vervalste, verlopen en hergebruikte tokens | Ja (sectie 4.4) |
 
 De uitvoering per verdediging staat in de playbooks: [PB-05 Token Protection]({{ '/playbooks/pb-05-token-protection/' | relative_url }}), [PB-06 Onbekende platformen blokkeren]({{ '/playbooks/pb-06-platform-policy/' | relative_url }}) en [PB-07 MFA bij toestelregistratie]({{ '/playbooks/pb-07-mfa-bij-registratie/' | relative_url }}).
 

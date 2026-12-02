@@ -30,12 +30,12 @@ De MFA-methoden worden getest via de vier paden, maar de vier protocollen (CBA, 
 
 | # | Punt | Eigenaar |
 |---|---|---|
-| 15 | Rechten nagaan voor app-registraties en enterprise apps in de tenant (nodig voor SAML, OAuth en OIDC) | Team |
+| 15 | Rechten nagaan voor app-registraties en enterprise apps in de tenant (nodig voor SAML, OAuth en OIDC). Stand 02/12/2026: een app-registratie aanmaken lukte voor de OIDC-test; toestemming vraagt admin-consent | Team |
 | 16 | CBA: ESC1 documenteren, controletest met correcte PKI en intrekkingstest uitvoeren | Pad D |
 | 17 | OAuth 2.0: device code phishing met Conditional Access als verdediging, tests op `redirect_uri`, PKCE en `state`; consent phishing indien de tenant het toelaat. Stand 22/11/2026: PB-11 tot PB-14 uitgevoerd en paragraaf 4.3 bijgewerkt; nog te doen zijn consent phishing en de tests op `redirect_uri`, PKCE en `state` | Pad B |
-| 18 | OIDC: eigen testapp opzetten en de validatie van het ID-token testen (handtekening, `alg: none`, `aud`, `iss`, `nonce`) | Te bepalen |
+| 18 | Afgehandeld op 02/12/2026: OIDC is getest door Pad C met een eigen relying party (PB-18, paragraaf 4.4). Niet uitgevoerd: de test op `state` | Pad C |
 | 19 | SAML: test-SP en enterprise app opzetten, assertion-manipulatie, XML Signature Wrapping en veldvalidatie testen; Golden SAML beslissen | Te bepalen |
-| 20 | Scorekaart: eigen rij of tabel per protocol voor SAML, OAuth en OIDC, zoals CBA al heeft | Allen |
+| 20 | Scorekaart: beslist dat protocollen een bevinding krijgen en geen cijfer. Sectie 10.6 van de scorekaart bevat OAuth en OIDC; SAML volgt na de test | Allen |
 | 21 | Eigenaars en deadlines voor de protocoltesten verdelen | Team |
 | 22 | `28-CA-BlockUnknownPlatform` blokkeerde op 22/11/2026 een aanvraag voor Microsoft Graph, terwijl alleen Exchange Online als doel is ingesteld (nagekeken, de documentatie klopt): de verklaring opzoeken en PB-06 aanvullen met deze bevinding (zie PB-14) | Pad B |
 | 23 | Afgehandeld op 02/12/2026: het scorevoorstel van Pad C is omgezet naar het gezamenlijke model (8, 7,5 en 8 blijven). Daarbij is push van 4 naar 3,5 gegaan (quantum gelijkgetrokken met phone sign-in), is de omschrijving van phishing-resistance verbreed en is de vuistregel "een account scoort als zijn zwakste toegelaten methode" toegevoegd. Nog door het team na te lezen | Allen |

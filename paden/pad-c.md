@@ -45,6 +45,11 @@ Passkeys binden de privésleutel aan het echte domein. Een proxy met een nagemaa
 | Proximity-mechanismen uitschrijven (USB, BLE, NFC) | Aan te vullen |
 | Evilginx-demo met Pad A: video's en cookie-replay koppelen | Aan te vullen |
 | Video's van Pad C gekoppeld op de pagina Demo's | Klaar (02/12) |
+| Protocoltest OIDC: validatie van het ID-token | Klaar (02/12), zie [PB-18]({{ '/playbooks/pb-18-oidc-idtokenvalidatie/' | relative_url }}) |
+
+## Protocoltest OIDC
+
+Naast de passkeys heeft Pad C de protocoltest voor OIDC uitgevoerd: een eigen relying party in een sterke en een bewust zwakke stand, en een harnas dat vervormde ID-tokens aanbiedt. De sterke stand weigerde elk vervormd token, de zwakke aanvaardde alles. Dat staat los van de passkeys en is uitgewerkt in [PB-18]({{ '/playbooks/pb-18-oidc-idtokenvalidatie/' | relative_url }}) en in paragraaf 4.4 van [Protocollen]({{ '/theorie/protocollen/' | relative_url }}).
 
 ## Waarom geen VM
 

@@ -27,6 +27,7 @@ parent: "Resultaten"
 | 2 | Verouderde flows blokkeren (wachtwoord-flow, device-code-flow) | Tokens verkrijgen zonder interactieve aanmelding | 4.3 |
 | 3 | Certificaattemplates en CA-rechten controleren op de ESC-misconfiguraties; sterke certificaatmapping | Vervalste certificaten als MFA | 4.1 |
 | 3 | Lokale beheerdersrechten beperken op beheerde toestellen | BrowserCore-aanval | 5.4 |
+| 3 | In eigen applicaties een beproefde OIDC-bibliotheek gebruiken en handtekening, `aud`, `iss`, `exp` en `nonce` valideren | Vervalste of hergebruikte ID-tokens | 4.4 |
 | 3 | Een migratiepad naar post-quantum authenticatie opvolgen | Kwetsbaarheid na Q-day | 9 |
 
 Bij het invoeren van policies in een Windows-omgeving: test eerst in report-only en controleer in het aanmeldlogboek of de policy op de bedoelde aanmeldingen wordt toegepast. In onze tests gaf report-only "Success" voor aanvragen waarop de policy na het aanzetten niet werd toegepast.

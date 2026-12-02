@@ -27,6 +27,7 @@ Eén pagina per aanval of test, stap voor stap uitvoerbaar. Elk playbook heeft d
 | PB-15 | [YubiKey: proximity en domain binding]({{ '/playbooks/pb-15-yubikey-passkey/' | relative_url }}) | C | Meting | Voltooid; beide eigenschappen houden stand |
 | PB-16 | [Passkey in Authenticator: proximity en domain binding]({{ '/playbooks/pb-16-authenticator-passkey/' | relative_url }}) | C | Aanval | Passkey niet gephisht; proximity geldt binnen BLE-bereik; downgrade geslaagd |
 | PB-17 | [WHFB als passkey: proximity en domain binding]({{ '/playbooks/pb-17-whfb-passkey/' | relative_url }}) | C | Meting | Voltooid; beide eigenschappen houden stand |
+| PB-18 | [OIDC: validatie van het ID-token]({{ '/playbooks/pb-18-oidc-idtokenvalidatie/' | relative_url }}) | C (OIDC) | Aanval | Sterke relying party weigert alles; zwakke aanvaardt alles |
 | — | [Sjabloon voor een nieuw playbook]({{ '/playbooks/sjabloon/' | relative_url }}) | | | |
 
 {: .todo }
