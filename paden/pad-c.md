@@ -48,10 +48,6 @@ Passkeys binden de privésleutel aan het echte domein. Een proxy met een nagemaa
 | Verdediging per aanval | Klaar (02/12) |
 | Protocoltest OIDC: validatie van het ID-token | Klaar (02/12), zie [PB-18]({{ '/playbooks/pb-18-oidc-idtokenvalidatie/' | relative_url }}) |
 
-## Protocoltest OIDC
-
-Naast de passkeys heeft Pad C de protocoltest voor OIDC uitgevoerd: een eigen relying party in een sterke en een bewust zwakke stand, en een harnas dat vervormde ID-tokens aanbiedt. De sterke stand weigerde elk vervormd token, de zwakke aanvaardde alles. Dat staat los van de passkeys en is uitgewerkt in [PB-18]({{ '/playbooks/pb-18-oidc-idtokenvalidatie/' | relative_url }}) en in paragraaf 4.4 van [Protocollen]({{ '/theorie/protocollen/' | relative_url }}).
-
 ## Waarom geen VM
 
 USB- en NFC-doorgifte naar een gast-VM werkt niet betrouwbaar voor FIDO2. De tests met de YubiKey en de smartphone draaien daarom op de host. Alleen WHFB is op een VM getest, omdat daarvoor een Entra-joined toestel met TPM nodig is.
@@ -188,6 +184,10 @@ Alle drie verliezen een punt op tokenrisico (de sessie na de aanmelding is niet 
 **Het oorspronkelijke voorstel van Pad C.** Pad C werkte in het werkdocument met een eigen schaal en kwam op 9 (YubiKey), 8 (Authenticator-passkey) en 9 (WHFB). De volgorde is dezelfde als in het gezamenlijke model. De cijfers liggen hoger omdat tokenrisico en quantum daar minder zwaar doorwogen, en het verschil voor Authenticator is groter omdat de automatisch toegevoegde push-methode werd meegeteld. In het gezamenlijke model hoort dat laatste bij de configuratie en niet bij de methode.
 
 **Methode tegenover configuratie.** De scores gelden voor de methode zelf. In de geteste tenant ligt de beveiliging van een account lager: zolang SMS en push aanstaan en geen policy phishing-resistente MFA afdwingt, is een downgrade mogelijk. De scorekaart rekent daarvoor met een vuistregel: een account scoort als zijn zwakste toegelaten methode (sectie 10.4).
+
+## Protocoltest OIDC
+
+Naast de passkeys heeft Pad C de protocoltest voor OIDC uitgevoerd: een eigen relying party in een sterke en een bewust zwakke stand, en een harnas dat vervormde ID-tokens aanbiedt. De sterke stand weigerde elk vervormd token, de zwakke aanvaardde alles. Dat staat los van de passkeys en is uitgewerkt in [PB-18]({{ '/playbooks/pb-18-oidc-idtokenvalidatie/' | relative_url }}) en in paragraaf 4.4 van [Protocollen]({{ '/theorie/protocollen/' | relative_url }}).
 
 ## Nog te doen
 

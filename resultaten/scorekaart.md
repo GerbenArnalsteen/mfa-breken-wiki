@@ -125,7 +125,7 @@ Drie dingen om bij het lezen te onthouden:
 
 - **Alleen 4 op 4 betekent phishing-resistent.** De methoden met 0 tot 1,5 houden een proxy niet tegen. Hun punten komen van de andere aanvallen op afstand: geen SIM-swap bij OTP, number matching tegen fatigue bij push, geen wachtwoord meer bij phone sign-in.
 - **Tokenrisico is voor alle methoden 1 op 2.** Na de aanmelding ontstaat een sessie die zonder Token Protection niet aan het toestel gebonden is. Dit criterium maakt dus geen verschil tussen de methoden.
-- **SAML, OAuth 2.0 en OIDC hebben geen eigen score.** Die protocollen bieden zelf geen phishing-resistance; de factor bepaalt de score. Dezelfde score geldt dus over de drie protocollen heen. CBA is zelf de factor en heeft daarom eigen rijen. Wat de protocoltesten zelf opleverden, staat als bevinding in 10.6. De AiTM-aanval per methode staat in 10.7.
+- **SAML, OAuth 2.0 en OIDC hebben geen eigen score.** Die protocollen bieden zelf geen phishing-resistance; de factor bepaalt de score. Dezelfde score geldt dus over de drie protocollen heen. CBA is zelf de factor en heeft daarom eigen rijen. Wat de protocoltesten zelf opleverden, staat als bevinding in 10.5. De AiTM-aanval per methode staat in 10.6.
 
 ## 10.1 Scorekaart per MFA-methode (over SAML, OAuth 2.0 en OIDC)
 
@@ -191,13 +191,7 @@ Dit is getest: via de Evilginx-proxy liep de aanmelding op het passkey-account v
 
 De vuistregel geldt ook buiten passkeys: WHFB naast een werkend wachtwoord, en CBA waarvan de PKI een kwetsbare template heeft.
 
-## 10.5 Wat de scorekaart toont
-
-- **Er is een scherpe grens tussen 4,5 en 7.** Aan de ene kant staan de methoden met een deelbaar geheim of een goedkeuring, aan de andere kant de methoden met een domeingebonden sleutel. Het verschil zit bijna volledig in phishing-resistance en binding.
-- **Geen enkele methode haalt 10.** De sterkste methoden verliezen een punt op tokenrisico, omdat de sessie na de aanmelding zonder extra policy niet gebonden is, en een punt op quantum.
-- **Configuratie weegt zwaarder dan de methode.** CBA zakt van 7 naar 3 door één fout in een template. WHFB zou stijgen met Token Protection en zonder wachtwoord-terugval. Een passkey naast SMS of push beschermt het account niet tegen een proxy (10.4).
-
-## 10.6 Protocollen: bevinding, geen cijfer
+## 10.5 Protocollen: bevinding, geen cijfer
 
 Het scoremodel is geschreven voor MFA-methoden. De protocollen krijgen daarom geen cijfer, maar een bevinding. CBA is de uitzondering: het is zelf de factor en staat in 10.2.
 
@@ -207,7 +201,7 @@ Het scoremodel is geschreven voor MFA-methoden. De protocollen krijgen daarom ge
 | OIDC | Solide aan de kant van de uitgever. De beveiliging hangt af van de validatie in de applicatie: een relying party die handtekening, `aud`, `iss`, `exp` en `nonce` controleert, weigerde elk vervormd token; een die dat niet doet, aanvaardt onder meer `alg: none` | Getest | 4.4, [PB-18]({{ '/playbooks/pb-18-oidc-idtokenvalidatie/' | relative_url }}) |
 | SAML | Nog niet getest; alleen analyse | Analyse | 4.2 |
 
-## 10.7 AiTM: methode tegenover verdedigingslaag
+## 10.6 AiTM: methode tegenover verdedigingslaag
 
 Pad A heeft de AiTM-aanval met Evilginx tegen vier methoden uitgevoerd. De uitkomst hangt af van twee assen: de sterkte van de methode, en de verdedigingslaag eromheen.
 
@@ -232,3 +226,9 @@ Pad A heeft de AiTM-aanval met Evilginx tegen vier methoden uitgevoerd. De uitko
 | Token Protection (token binding) | Zou een gestolen token elders onbruikbaar maken. In onze tests van Pad B dekte Token Protection geen browsersessies (sectie 8.6), dus tegen een gestolen sessiecookie is dit niet aangetoond | Analyse |
 
 De uitwerking staat bij [Pad A]({{ '/paden/pad-a/' | relative_url }}), de aanbevelingen in [Verdediging]({{ '/verdediging/' | relative_url }}).
+
+## 10.7 Wat de scorekaart toont
+
+- **Er is een scherpe grens tussen 4,5 en 7.** Aan de ene kant staan de methoden met een deelbaar geheim of een goedkeuring, aan de andere kant de methoden met een domeingebonden sleutel. Het verschil zit bijna volledig in phishing-resistance en binding.
+- **Geen enkele methode haalt 10.** De sterkste methoden verliezen een punt op tokenrisico, omdat de sessie na de aanmelding zonder extra policy niet gebonden is, en een punt op quantum.
+- **Configuratie weegt zwaarder dan de methode.** CBA zakt van 7 naar 3 door één fout in een template. WHFB zou stijgen met Token Protection en zonder wachtwoord-terugval. Een passkey naast SMS of push beschermt het account niet tegen een proxy (10.4).

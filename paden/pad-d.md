@@ -23,6 +23,18 @@ flowchart LR
     R --> A2["4b. browser<br/>Entra CBA telt als MFA"]
 ```
 
+## Opstelling
+
+| Onderdeel | Waarde |
+|---|---|
+| Domein en DC | `mfalab.local`, DC op `192.168.10.10` met AD CS |
+| CA | `mfalab-WIN-USEK4ELNA6C-CA-1` (root-CA, geldig 21/10/2026 tot 21/10/2031) |
+| Kwetsbare template | `Copy of User`, met "Supply in the request" |
+| Entra: vertrouwde CA | Root-certificaat van de CA geüpload als Base-64 `.cer`; geen CRL-endpoint ingesteld |
+| Entra: CBA | Ingeschakeld voor de groep `MFA3-CBA-groupZ` |
+| Entra: Conditional Access | `MFA3-CBA-requireZ`: groep `MFA3-CBA-groupZ`, All resources, Require multifactor authentication |
+| Testgebruiker cloud | `MFA3-CBA-user` |
+
 ## Uitgevoerde aanval: ESC1
 
 De aanval misbruikt een certificaattemplate waarin "Supply in the request" aanstaat: de aanvrager kiest dan zelf op welke naam het certificaat wordt uitgegeven.
@@ -38,18 +50,6 @@ Resultaat: geslaagd op beide fronten.
 
 - **On-prem:** aangemeld als Administrator via LDAPS op de domain controller.
 - **Cloud:** de MFA-policy is omzeild. Entra ID aanvaardde het certificaat als MFA, zonder dat de Authenticator-app nodig was.
-
-## Opstelling
-
-| Onderdeel | Waarde |
-|---|---|
-| Domein en DC | `mfalab.local`, DC op `192.168.10.10` met AD CS |
-| CA | `mfalab-WIN-USEK4ELNA6C-CA-1` (root-CA, geldig 21/10/2026 tot 21/10/2031) |
-| Kwetsbare template | `Copy of User`, met "Supply in the request" |
-| Entra: vertrouwde CA | Root-certificaat van de CA geüpload als Base-64 `.cer`; geen CRL-endpoint ingesteld |
-| Entra: CBA | Ingeschakeld voor de groep `MFA3-CBA-groupZ` |
-| Entra: Conditional Access | `MFA3-CBA-requireZ`: groep `MFA3-CBA-groupZ`, All resources, Require multifactor authentication |
-| Testgebruiker cloud | `MFA3-CBA-user` |
 
 ## Commando's
 

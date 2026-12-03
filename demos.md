@@ -16,38 +16,6 @@ De grote video's (Pad C) staan op Google Drive: per video staat hier wat je ziet
 | C — Passkeys | 10 video's | Beschikbaar |
 | D — PKI en CBA | — | Alleen screenshots; schermopnames nog te maken |
 
-## Pad C — passkeys
-
-### YubiKey
-
-Playbook: [PB-15]({{ '/playbooks/pb-15-yubikey-passkey/' | relative_url }}). Opgenomen op 25/11/2026.
-
-| Video | Wat je ziet | Resultaat | Grootte | Link |
-|---|---|---|---|---|
-| `ProximityCheck.mp4` | Schermopname van `proximity_test.py`: de sleutel knippert zonder aanraking en de operatie wordt afgebroken; met aanraking slaagt ze | Proximity afgedwongen | 18 MB | [Bekijk de video](https://drive.google.com/file/d/1Q0AkxB9n_FyHex6kOeWGiltNCmSkIlz7/view) |
-| `ProximityCheckCamera.mp4` | Camerabeeld van de YubiKey tijdens dezelfde test: het knipperen en de aanraking | Proximity afgedwongen | 52 MB | [Bekijk de video](https://drive.google.com/file/d/1NDj9Igyy9VGSz1vMRPUg5HImnsMuOb0V/view) |
-| `DomainBinding.mp4` | Schermopname van `domain_binding_test.py`, met de nadruk op stap 2 (namaakdomein, geweigerd) en stap 3 (echt domein, geslaagd) | Domain binding houdt stand | 16 MB | [Bekijk de video](https://drive.google.com/file/d/1uvdvET_y5PLS4b_3GLoPQl9lDJlppavO/view) |
-| `DomainBindingCamera.mp4` | Camerabeeld van de YubiKey tijdens de domain-binding-test: de sleutel vraagt ook onder het namaakdomein een aanraking | Domain binding houdt stand | 48 MB | [Bekijk de video](https://drive.google.com/file/d/1PSm99prET2LHjZQJLEOTdciA7P5IC69h/view) |
-
-### Passkey in Microsoft Authenticator
-
-Playbook: [PB-16]({{ '/playbooks/pb-16-authenticator-passkey/' | relative_url }}). Opgenomen op 26/11/2026.
-
-| Video | Test | Wat je ziet | Resultaat | Grootte | Link |
-|---|---|---|---|---|---|
-| `AuthTestA_normaal.mp4` | A | iPhone naast de laptop: QR-code scannen, passkey bevestigen met Face ID, aanmelding slaagt | Geslaagd | 18 MB | [Bekijk de video](https://drive.google.com/file/d/1v3EUr28WNFL3rTtFbf8c9K5tgNp7l-TM/view) |
-| `AuthTestB_bluetooth_uit.mp4` | B | Bluetooth uit op de laptop: Windows toont "Bluetooth is uitgeschakeld" en geen QR-code | Geblokkeerd | 31 MB | [Bekijk de video](https://drive.google.com/file/d/1roypfgabJHlT7OBOesCLfNZrX21cwpl5/view) |
-| `AuthTestC_afstand_15m.mp4` | C1 | QR-code doorgestuurd via Discord; iPhone op ongeveer 15 m achter 2 muren; aanmelding slaagt | Geslaagd | 119 MB | [Bekijk de video](https://drive.google.com/file/d/1VQu7M61A52Y0_lAlwASCY3qadUWFdEhy/view) |
-| `AuthTestC_afstand_30m.mp4` | C2 | Dezelfde test op 30 tot 40 m, gezien vanaf de laptop: er komt geen aanmelding | Mislukt | 84 MB | [Bekijk de video](https://drive.google.com/file/d/1aeeB-6LYA2YGegpDzI25YE7HahR-y-95/view) |
-| `AuthTestC_afstand_30mGSM.mp4` | C2 | Dezelfde poging, gezien vanaf de iPhone: de telefoon blijft hangen na het scannen | Mislukt | 321 MB | [Bekijk de video](https://drive.google.com/file/d/1hrrPpdV9Tlf7cbpFP6SPi5NJwDWE1p3s/view) |
-| `AuthTestD2_ander_domein.mp4` | D2 | Aanmelden op webauthn.io: de iPhone scant de QR-code maar biedt de passkey niet aan | Passkey niet aangeboden | 50 MB | [Bekijk de video](https://drive.google.com/file/d/1i1CJVfnaCXHejmurJhP_qz-QI6MA-mpR/view) |
-
-De Evilginx-test tegen een passkey-account is opgenomen door Pad A en staat hieronder bij Pad A.
-
-### WHFB als passkey
-
-Playbook: [PB-17]({{ '/playbooks/pb-17-whfb-passkey/' | relative_url }}). Van deze test zijn er alleen screenshots.
-
 ## Pad A — AiTM via de browser
 
 Uitwerking: [Pad A]({{ '/paden/pad-a/' | relative_url }}). De screenshots bij deze tests staan op die pagina als figuren A.1 tot A.5. Deze video's zijn klein genoeg om in de wiki zelf te staan en spelen hier rechtstreeks af.
@@ -101,6 +69,38 @@ Met de policy `28-CA-TokenProtection` aan ([PB-05]({{ '/playbooks/pb-05-token-pr
 In de video staat eerst een aanvraag met een tikfout in de resource (`oulook`), die de fout `AADSTS500011` geeft; die hoort niet bij de test.
 
 <video controls preload="metadata" style="width:100%;max-width:760px" src="{{ '/assets/video/padb-aanval-met-token-protection.mp4' | relative_url }}"></video>
+
+## Pad C — passkeys
+
+### YubiKey
+
+Playbook: [PB-15]({{ '/playbooks/pb-15-yubikey-passkey/' | relative_url }}). Opgenomen op 25/11/2026.
+
+| Video | Wat je ziet | Resultaat | Grootte | Link |
+|---|---|---|---|---|
+| `ProximityCheck.mp4` | Schermopname van `proximity_test.py`: de sleutel knippert zonder aanraking en de operatie wordt afgebroken; met aanraking slaagt ze | Proximity afgedwongen | 18 MB | [Bekijk de video](https://drive.google.com/file/d/1Q0AkxB9n_FyHex6kOeWGiltNCmSkIlz7/view) |
+| `ProximityCheckCamera.mp4` | Camerabeeld van de YubiKey tijdens dezelfde test: het knipperen en de aanraking | Proximity afgedwongen | 52 MB | [Bekijk de video](https://drive.google.com/file/d/1NDj9Igyy9VGSz1vMRPUg5HImnsMuOb0V/view) |
+| `DomainBinding.mp4` | Schermopname van `domain_binding_test.py`, met de nadruk op stap 2 (namaakdomein, geweigerd) en stap 3 (echt domein, geslaagd) | Domain binding houdt stand | 16 MB | [Bekijk de video](https://drive.google.com/file/d/1uvdvET_y5PLS4b_3GLoPQl9lDJlppavO/view) |
+| `DomainBindingCamera.mp4` | Camerabeeld van de YubiKey tijdens de domain-binding-test: de sleutel vraagt ook onder het namaakdomein een aanraking | Domain binding houdt stand | 48 MB | [Bekijk de video](https://drive.google.com/file/d/1PSm99prET2LHjZQJLEOTdciA7P5IC69h/view) |
+
+### Passkey in Microsoft Authenticator
+
+Playbook: [PB-16]({{ '/playbooks/pb-16-authenticator-passkey/' | relative_url }}). Opgenomen op 26/11/2026.
+
+| Video | Test | Wat je ziet | Resultaat | Grootte | Link |
+|---|---|---|---|---|---|
+| `AuthTestA_normaal.mp4` | A | iPhone naast de laptop: QR-code scannen, passkey bevestigen met Face ID, aanmelding slaagt | Geslaagd | 18 MB | [Bekijk de video](https://drive.google.com/file/d/1v3EUr28WNFL3rTtFbf8c9K5tgNp7l-TM/view) |
+| `AuthTestB_bluetooth_uit.mp4` | B | Bluetooth uit op de laptop: Windows toont "Bluetooth is uitgeschakeld" en geen QR-code | Geblokkeerd | 31 MB | [Bekijk de video](https://drive.google.com/file/d/1roypfgabJHlT7OBOesCLfNZrX21cwpl5/view) |
+| `AuthTestC_afstand_15m.mp4` | C1 | QR-code doorgestuurd via Discord; iPhone op ongeveer 15 m achter 2 muren; aanmelding slaagt | Geslaagd | 119 MB | [Bekijk de video](https://drive.google.com/file/d/1VQu7M61A52Y0_lAlwASCY3qadUWFdEhy/view) |
+| `AuthTestC_afstand_30m.mp4` | C2 | Dezelfde test op 30 tot 40 m, gezien vanaf de laptop: er komt geen aanmelding | Mislukt | 84 MB | [Bekijk de video](https://drive.google.com/file/d/1aeeB-6LYA2YGegpDzI25YE7HahR-y-95/view) |
+| `AuthTestC_afstand_30mGSM.mp4` | C2 | Dezelfde poging, gezien vanaf de iPhone: de telefoon blijft hangen na het scannen | Mislukt | 321 MB | [Bekijk de video](https://drive.google.com/file/d/1hrrPpdV9Tlf7cbpFP6SPi5NJwDWE1p3s/view) |
+| `AuthTestD2_ander_domein.mp4` | D2 | Aanmelden op webauthn.io: de iPhone scant de QR-code maar biedt de passkey niet aan | Passkey niet aangeboden | 50 MB | [Bekijk de video](https://drive.google.com/file/d/1i1CJVfnaCXHejmurJhP_qz-QI6MA-mpR/view) |
+
+De Evilginx-test tegen een passkey-account is opgenomen door Pad A en staat hierboven bij Pad A.
+
+### WHFB als passkey
+
+Playbook: [PB-17]({{ '/playbooks/pb-17-whfb-passkey/' | relative_url }}). Van deze test zijn er alleen screenshots.
 
 ## Pad D — PKI en CBA
 

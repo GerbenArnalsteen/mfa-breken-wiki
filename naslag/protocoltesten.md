@@ -135,7 +135,7 @@ De scorekaart (10.1) scoort nu alleen de MFA-methoden en behandelt SAML, OAuth 2
 
 - SAML, OAuth 2.0 en OIDC krijgen elk een eigen rij of tabel met de bevindingen van de protocoltest, zoals CBA nu al heeft.
 - De OAuth-aanvallen (device code, consent) werken ongeacht de MFA-methode. Dat past niet in de tabel per methode en hoort in de protocoltabel.
-- Het scoremodel (6.2) is geschreven voor MFA-methoden. Beslist door het team: de protocollen krijgen een bevinding zonder cijfer. Die bevindingen staan in sectie 10.6 van de scorekaart.
+- Het scoremodel (6.2) is geschreven voor MFA-methoden. Beslist door het team: de protocollen krijgen een bevinding zonder cijfer. Die bevindingen staan in sectie 10.5 van de scorekaart.
 
 ## Voorgestelde volgorde
 
