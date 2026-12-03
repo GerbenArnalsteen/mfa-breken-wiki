@@ -30,4 +30,4 @@ parent: "Naslag"
 | 20 | AiTM tegen CBA | A | Certificaat-eerst, tenant-breed | Evilginx 3.3.0 | Aanval mislukt: de flow breekt op `certauth` | 4.1, [Pad A]({{ '/paden/pad-a/' | relative_url }}); video op de pagina Demo's |
 
 {: .todo }
-> De opdracht vraagt per MFA-methode een schermopname of live-demo. De video's staan per pad op de pagina [Demo's]({{ '/demos/' | relative_url }}). De 10 video's van Pad C staan erop; de 5 video's van Pad A staan er ook; van de demo's van Pad B en Pad D bestaan alleen screenshots, schermopnames moeten nog gemaakt worden.
+> De opdracht vraagt per MFA-methode een schermopname of live-demo. De video's staan per pad op de pagina [Demo's]({{ '/demos/' | relative_url }}). De 10 video's van Pad C staan erop; de 5 video's van Pad A staan er ook; de 2 video's van Pad B (de aanvallen zonder en met Token Protection, demo's 1, 3, 5 en 7) staan er ook; van Pad D bestaan alleen screenshots.

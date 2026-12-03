@@ -16,7 +16,7 @@ parent: "Naslag"
 | 7 | Duur van de wachtwoordblokkade (smart lockout) | Pad B |
 | 8 | Exacte namen van de policies voor het platform en de toestelregistratie controleren in de tenant | Pad B |
 | 9 | Screenshots toevoegen: run 2 (terminal), toestelrecord `attackerdevice`, policy-instellingen, pogingen 1 en 2 van de toestelregistratie | Pad B |
-| 10 | Schermopnames van alle demo's, en de links invullen op de pagina Demo's. Stand 02/12/2026: de 10 video's van Pad C staan erop; de 5 video's van Pad A staan er ook; van Pad B en Pad D bestaan alleen screenshots | Allen |
+| 10 | Schermopnames van alle demo's, en de links invullen op de pagina Demo's. Stand 02/12/2026: de 10 video's van Pad C staan erop; de 5 video's van Pad A staan er ook; de 2 video's van Pad B staan er sinds 03/12/2026; van Pad D bestaan alleen screenshots | Allen |
 | 11 | AiTM herhalen met afgedwongen phishing-resistente MFA | Pad A |
 | 12 | Voorlopige scores bevestigen of bijstellen | Allen |
 | 13 | Labdiagram als afbeelding invoegen | Pad B |

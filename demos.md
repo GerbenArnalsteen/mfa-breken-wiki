@@ -7,12 +7,12 @@ nav_order: 9
 
 Alle video-opnames van de tests op één plaats. De opdracht vraagt per MFA-methode een schermopname of live-demo; deze pagina houdt bij welke er zijn en waar ze staan.
 
-De grote video's (Pad C) staan op Google Drive: per video staat hier wat je ziet, bij welke test ze hoort en de link, die de video opent in de speler van Google Drive. De kleinere video's (Pad A) staan in de wiki zelf en spelen op deze pagina af. Het overzicht van alle demo's met startcondities en resultaat staat in het [demo-overzicht]({{ '/naslag/demo-overzicht/' | relative_url }}).
+De grote video's (Pad C) staan op Google Drive: per video staat hier wat je ziet, bij welke test ze hoort en de link, die de video opent in de speler van Google Drive. De kleinere video's (Pad A en Pad B) staan in de wiki zelf en spelen op deze pagina af. Het overzicht van alle demo's met startcondities en resultaat staat in het [demo-overzicht]({{ '/naslag/demo-overzicht/' | relative_url }}).
 
 | Pad | Video's | Status |
 |---|---|---|
 | A — AiTM via de browser | 5 video's: SMS, push, passkey, CBA en een valkuil | Beschikbaar |
-| B — Tokendiefstal en WHFB | — | Alleen screenshots; schermopnames nog te maken |
+| B — Tokendiefstal en WHFB | 2 video's: de aanvallen zonder en met Token Protection | Beschikbaar |
 | C — Passkeys | 10 video's | Beschikbaar |
 | D — PKI en CBA | — | Alleen screenshots; schermopnames nog te maken |
 
@@ -84,8 +84,23 @@ Illustratie bij valkuil 28: door onthouden MFA ("previously satisfied") komt er 
 
 ## Pad B — tokendiefstal en WHFB
 
-{: .todo }
-> Van de demo's van Pad B bestaan alleen screenshots; schermopnames moeten nog gemaakt worden.
+Uitwerking: [Pad B]({{ '/paden/pad-b/' | relative_url }}). Opgenomen op 2 en 3/12/2026. De twee video's tonen dezelfde aanvallen, eerst zonder en dan met Token Protection.
+
+### Aanval zonder verdediging
+
+Op de attacker-VM: met alleen het wachtwoord van `28_tu_token` een token ophalen, het toestel `demodevice` registreren, een PRT aanvragen en die inwisselen voor een token voor Outlook ([PB-01]({{ '/playbooks/pb-01-toestelregistratie/' | relative_url }})). Daarna toont het Entra-beheercentrum dat `demodevice` als Entra-joined toestel in de tenant staat. Tot slot op de victim-VM, als `28_tu_whbf`: het PRT-token ophalen via BrowserCore en er een access-token voor Exchange Online mee krijgen ([PB-03]({{ '/playbooks/pb-03-browsercore/' | relative_url }})). Resultaat: **alle stappen slagen**.
+
+Het PRT en de sessiesleutel zijn in de video afgedekt.
+
+<video controls preload="metadata" style="width:100%;max-width:760px" src="{{ '/assets/video/padb-aanval-zonder-verdediging.mp4' | relative_url }}"></video>
+
+### Dezelfde aanvallen met Token Protection
+
+Met de policy `28-CA-TokenProtection` aan ([PB-05]({{ '/playbooks/pb-05-token-protection/' | relative_url }})). Op de attacker-VM wordt het inwisselen van het refresh-token geblokkeerd met `AADSTS530084`. Met de PRT van het zelf geregistreerde toestel lukt het daarna wel: `roadtx prtauth` levert tokens op. Op de victim-VM wordt de BrowserCore-aanval nu geblokkeerd met dezelfde foutcode `530084`. Resultaat: **deels geblokkeerd** — de replay en BrowserCore stoppen, de PRT van het toestel van de aanvaller niet.
+
+In de video staat eerst een aanvraag met een tikfout in de resource (`oulook`), die de fout `AADSTS500011` geeft; die hoort niet bij de test.
+
+<video controls preload="metadata" style="width:100%;max-width:760px" src="{{ '/assets/video/padb-aanval-met-token-protection.mp4' | relative_url }}"></video>
 
 ## Pad D — PKI en CBA
 
