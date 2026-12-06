@@ -12,6 +12,7 @@ nav_order: 7
 | Token Protection (Conditional Access) | Vereist dat het token aan een toestel gebonden is | Ja (sectie 8.2) |
 | Onbekende platformen blokkeren | Sluit de omzeiling van platformgebonden policies | Ja (sectie 8.3) |
 | MFA bij toestelregistratie | Voorkomt registratie met alleen een wachtwoord | Ja (sectie 8.4) |
+| Continuous Access Evaluation | Laat een dienst een token weigeren zodra de sessies zijn ingetrokken | Ja ([PB-19]({{ '/playbooks/pb-19-continuous-access-evaluation/' | relative_url }})): werkt voor CAE-tokens, niet voor gewone tokens |
 | Phishing-resistente MFA (passkey, CBA) | Houdt een AiTM-proxy tegen: geen bruikbare aanmelding | Ja (Pad A en Pad C) |
 | Phishing-resistente MFA afdwingen met een authentication strength | Neemt de terugval op SMS of push weg | Analyse; de aanval is niet herhaald met zo'n policy |
 | Reputatiecontrole van de browser (SmartScreen) | Blokkeert het phishingdomein vóór de aanmelding | Waargenomen (Pad A) |
@@ -19,7 +20,7 @@ nav_order: 7
 | Gebruikerstoestemming uitschakelen (admin-consent vereist) | Een gebruiker kan niet zelf een applicatie toestemming geven; stopt consent phishing | Vastgesteld in de tenant (sectie 4.4); de aanval zelf is niet getest |
 | Validatie van het ID-token in de applicatie | Weigert vervalste, verlopen en hergebruikte tokens | Ja (sectie 4.4) |
 
-De uitvoering per verdediging staat in de playbooks: [PB-05 Token Protection]({{ '/playbooks/pb-05-token-protection/' | relative_url }}), [PB-06 Onbekende platformen blokkeren]({{ '/playbooks/pb-06-platform-policy/' | relative_url }}) en [PB-07 MFA bij toestelregistratie]({{ '/playbooks/pb-07-mfa-bij-registratie/' | relative_url }}).
+De uitvoering per verdediging staat in de playbooks: [PB-05 Token Protection]({{ '/playbooks/pb-05-token-protection/' | relative_url }}), [PB-06 Onbekende platformen blokkeren]({{ '/playbooks/pb-06-platform-policy/' | relative_url }}), [PB-07 MFA bij toestelregistratie]({{ '/playbooks/pb-07-mfa-bij-registratie/' | relative_url }}) en [PB-19 Continuous Access Evaluation]({{ '/playbooks/pb-19-continuous-access-evaluation/' | relative_url }}).
 
 ## 8.5 Wat stopt welke aanval?
 

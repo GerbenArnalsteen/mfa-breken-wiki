@@ -48,6 +48,7 @@ flowchart LR
 | [PB-05 Token Protection]({{ '/playbooks/pb-05-token-protection/' | relative_url }}) | Blokkeert ongebonden tokens en BrowserCore; omzeilbaar via het platform; laat de PRT van een aanvallerstoestel door |
 | [PB-06 Onbekende platformen blokkeren]({{ '/playbooks/pb-06-platform-policy/' | relative_url }}) | Sluit de platform-omzeiling |
 | [PB-07 MFA bij toestelregistratie]({{ '/playbooks/pb-07-mfa-bij-registratie/' | relative_url }}) | Stopt de registratie, behalve met een eerder verkregen token |
+| [PB-19 Continuous Access Evaluation]({{ '/playbooks/pb-19-continuous-access-evaluation/' | relative_url }}) | Een CAE-token wordt 17 seconden na het intrekken van de sessies geweigerd; een gewoon token werkt na 14 minuten nog |
 
 ## Onderzoeksvraag
 
