@@ -38,6 +38,7 @@ flowchart LR
 | weten wat welke aanval tegenhoudt | [Verdediging]({{ '/verdediging/' | relative_url }}) |
 | de uitkomsten lezen | [Resultaten]({{ '/resultaten/' | relative_url }}) |
 | de video's van de tests bekijken | [Demo's]({{ '/demos/' | relative_url }}) |
+| de afgewerkte verslagen lezen | [Verslagen]({{ '/verslagen/' | relative_url }}) |
 | een commando, bron of term opzoeken | [Naslag]({{ '/naslag/' | relative_url }}) |
 
 ## Stand van zaken
