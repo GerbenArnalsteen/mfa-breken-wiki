@@ -33,13 +33,13 @@ De vier protocollen doen niet hetzelfde. CBA bewijst identiteit met een certific
 | 2 | Certificaat aanvragen op een zelfgekozen naam: voor de domeinbeheerder en voor een Entra-testgebruiker |
 | 3 | Aanmelden met dat certificaat: on-prem met Certipy, in de cloud via de browser |
 
-Resultaat: geslaagd op beide fronten.
+Resultaat: geslaagd on-prem; in de cloud aangemeld met het vervalste certificaat.
 
 - **On-prem:** aangemeld als Administrator via LDAPS op de domain controller.
-- **Cloud:** de MFA-policy is omzeild. Entra ID aanvaardde het certificaat als MFA, zonder dat de Authenticator-app nodig was.
+- **Cloud:** aangemeld met het vervalste certificaat, zonder dat de Authenticator-app nodig was. Entra ID telde het certificaat als MFA: het sign-in log toont een MFA-claim in het token. Of daarmee een afgedwongen MFA-policy is omzeild, is nog niet sluitend aangetoond (zie het sign-in log in PB-10).
 
 {: .todo }
-> Nog aan te vullen door de eigenaar van Pad D: de instellingen van de template en de uitvoer van `certipy find`; het tabblad Configure van Entra CBA (één of twee factoren, welke mapping); bevestiging dat de Conditional Access-policy op On stond en niet op Report-only; het sign-in log van de aanmelding in de cloud; dezelfde aanvraag met een gewone domeingebruiker in plaats van Administrator. Details in [PB-10]({{ '/playbooks/pb-10-esc1/' | relative_url }}).
+> Nog aan te vullen door de eigenaar van Pad D: uit het sign-in log de gebruiker, het tabblad Authentication details en het tabblad Conditional Access, zodat vaststaat dat een policy met Require MFA is toegepast (het log toont nu "Single-factor authentication"); welke policy gold voor `MFA3-CBA-user` (`MFA3-CBA-requireZ` of `12-MFA4-CBA-require`); `certipy auth` met het certificaat dat als `testuser` is aangevraagd. Nog niet uitgevoerd: de controletest met de verdediging aan en de intrekkingstest. Details in [PB-10]({{ '/playbooks/pb-10-esc1/' | relative_url }}).
 
 **Waarom de aanval slaagt.** Het protocol zelf is niet gebroken. Entra ID vertrouwt elk certificaat dat door de geconfigureerde CA is uitgegeven en dat op een account past. De vraag "wie is deze gebruiker" is daardoor verschoven naar "wie mag bij deze CA een certificaat op die naam krijgen". Een fout in één template volstaat om elke gebruiker te imiteren, inclusief het MFA-bewijs.
 

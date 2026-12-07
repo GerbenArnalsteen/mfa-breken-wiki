@@ -11,7 +11,7 @@ parent: "De vier paden"
 | **Kernvraag** | Is de certificaatketen zelf het zwakke punt? |
 | **Dekt** | Certificate-based authentication |
 | **Opstelling** | Attacker Linux (Kali) met Certipy; DC met AD CS; Entra CBA |
-| **Status** | Getest; opstelling, commando's en screenshots staan in PB-10, enkele punten nog aan te vullen |
+| **Status** | Getest; gedocumenteerd in PB-10 en aangevuld op 03/12/2026. Het bewijs van de MFA-omzeiling in de cloud is nog niet sluitend |
 
 ## De aanvalsketen
 
@@ -29,9 +29,9 @@ flowchart LR
 |---|---|
 | Domein en DC | `mfalab.local`, DC op `192.168.10.10` met AD CS |
 | CA | `mfalab-WIN-USEK4ELNA6C-CA-1` (root-CA, geldig 21/10/2026 tot 21/10/2031) |
-| Kwetsbare template | `Copy of User`, met "Supply in the request" |
+| Kwetsbare template | `Copy of User`: "Supply in the request", Client Authentication, Enroll voor Authenticated Users, geen manager-goedkeuring |
 | Entra: vertrouwde CA | Root-certificaat van de CA geüpload als Base-64 `.cer`; geen CRL-endpoint ingesteld |
-| Entra: CBA | Ingeschakeld voor de groep `MFA3-CBA-groupZ` |
+| Entra: CBA | Ingeschakeld voor de groep `MFA3-CBA-groupZ`. Protection level multi-factor; username binding op `userPrincipalName` met low affinity |
 | Entra: Conditional Access | `MFA3-CBA-requireZ`: groep `MFA3-CBA-groupZ`, All resources, Require multifactor authentication |
 | Testgebruiker cloud | `MFA3-CBA-user` |
 
@@ -46,14 +46,14 @@ De aanval misbruikt een certificaattemplate waarin "Supply in the request" aanst
 | 2 | Certificaat aanvragen op een zelfgekozen naam: voor de domeinbeheerder en voor een Entra-testgebruiker |
 | 3 | Aanmelden met dat certificaat: on-prem met Certipy, in de cloud via de browser |
 
-Resultaat: geslaagd op beide fronten.
+Resultaat: geslaagd on-prem; in de cloud aangemeld met het vervalste certificaat.
 
 - **On-prem:** aangemeld als Administrator via LDAPS op de domain controller.
-- **Cloud:** de MFA-policy is omzeild. Entra ID aanvaardde het certificaat als MFA, zonder dat de Authenticator-app nodig was.
+- **Cloud:** aangemeld met het vervalste certificaat, zonder dat de Authenticator-app nodig was. Entra ID telde het certificaat als MFA: het sign-in log toont een MFA-claim in het token. Of daarmee een afgedwongen MFA-policy is omzeild, is nog niet sluitend aangetoond (zie het sign-in log in PB-10).
 
 ## Commando's
 
-Certificaat voor de domeinbeheerder aanvragen en ermee aanmelden (Certipy v5.1.0):
+Certificaat voor de domeinbeheerder aanvragen en ermee aanmelden (Certipy v5.1.0). Op 03/12/2026 is de aanvraag herhaald als de gewone gebruiker `testuser@mfalab.local`, met hetzelfde resultaat: een certificaat op naam van de domeinbeheerder.
 
 ```
 certipy req -u Administrator@mfalab.local -p '<wachtwoord>' -dc-ip 192.168.10.10 -ca mfalab-WIN-USEK4ELNA6C-CA-1 -template "Copy of User" -upn administrator@mfalab.local
@@ -75,7 +75,7 @@ De certificaten zijn daarnaast aangevraagd in `certmgr.msc`: één met UPN `admi
 Alle stappen, de volledige uitvoer en de 17 screenshots staan in [PB-10]({{ '/playbooks/pb-10-esc1/' | relative_url }}).
 
 {: .todo }
-> Nog aan te vullen door de eigenaar van Pad D: de instellingen van de template en de uitvoer van `certipy find`; het tabblad Configure van Entra CBA (één of twee factoren, welke mapping); bevestiging dat de Conditional Access-policy op On stond en niet op Report-only; het sign-in log van de aanmelding in de cloud; dezelfde aanvraag met een gewone domeingebruiker in plaats van Administrator. Details in [PB-10]({{ '/playbooks/pb-10-esc1/' | relative_url }}).
+> Nog aan te vullen door de eigenaar van Pad D: uit het sign-in log de gebruiker, het tabblad Authentication details en het tabblad Conditional Access, zodat vaststaat dat een policy met Require MFA is toegepast (het log toont nu "Single-factor authentication"); welke policy gold voor `MFA3-CBA-user` (`MFA3-CBA-requireZ` of `12-MFA4-CBA-require`); `certipy auth` met het certificaat dat als `testuser` is aangevraagd. Nog niet uitgevoerd: de controletest met de verdediging aan en de intrekkingstest. Details in [PB-10]({{ '/playbooks/pb-10-esc1/' | relative_url }}).
 
 **Waarom de aanval slaagt.** Het protocol zelf is niet gebroken. Entra ID vertrouwt elk certificaat dat door de geconfigureerde CA is uitgegeven en dat op een account past. De vraag "wie is deze gebruiker" is daardoor verschoven naar "wie mag bij deze CA een certificaat op die naam krijgen". Een fout in één template volstaat om elke gebruiker te imiteren, inclusief het MFA-bewijs.
 

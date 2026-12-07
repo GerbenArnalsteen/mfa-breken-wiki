@@ -13,6 +13,6 @@ De opdracht somt twaalf losse items op. Methoden met dezelfde zwakte delen één
 | [A — AiTM via de browser]({{ '/paden/pad-a/' | relative_url }}) | SMS, push, passkey en CBA getest; software-OTP en hardware-OTP niet | Evilginx3 | Getest; details nog aan te vullen |
 | [B — Tokendiefstal en WHFB]({{ '/paden/pad-b/' | relative_url }}) | PRT, refresh- en access-token; PIN tegenover wachtwoord | roadtx, AADInternals | Getest |
 | [C — Proximity bij passkeys]({{ '/paden/pad-c/' | relative_url }}) | Passkey in Authenticator, dongle, WHFB als passkey | python-fido2, Authenticator | Getest en gedocumenteerd |
-| [D — PKI en CBA]({{ '/paden/pad-d/' | relative_url }}) | Certificate-based authentication | Certipy | Getest; gedocumenteerd in PB-10, enkele punten aan te vullen |
+| [D — PKI en CBA]({{ '/paden/pad-d/' | relative_url }}) | Certificate-based authentication | Certipy | Getest en gedocumenteerd; bewijs van de MFA-omzeiling in de cloud nog niet sluitend |
 
 Elke padpagina heeft dezelfde opbouw: kernvraag, opstelling, aanvallen, resultaten en status.

@@ -12,7 +12,7 @@ parent: "Playbooks"
 | **Doel** | Een certificaat op andermans naam laten uitgeven en ermee aanmelden |
 | **Tooling** | Certipy v5.1.0, `certmgr.msc`, Microsoft Edge (InPrivate) |
 | **Waar** | Attacker Linux tegen DC met AD CS; browser tegen Entra ID |
-| **Status** | Getest — geslaagd; opstelling, commando's en screenshots gedocumenteerd, enkele punten nog aan te vullen |
+| **Status** | Getest — geslaagd; aangevuld op 03/12/2026 (template, CBA-instellingen, aanvraag als gewone gebruiker, sign-in log). Het bewijs van de MFA-omzeiling in de cloud is nog niet sluitend |
 | **Testplan** | 1.1 tot 1.4 |
 
 De aanval misbruikt een certificaattemplate waarin "Supply in the request" aanstaat: de aanvrager kiest dan zelf op welke naam het certificaat wordt uitgegeven.
@@ -40,11 +40,34 @@ De aanval misbruikt een certificaattemplate waarin "Supply in the request" aanst
 
 **Aanvaller.** Linux-VM met Certipy v5.1.0, met netwerktoegang tot de DC.
 
+**De template `Copy of User`** (vastgelegd op 03/12/2026).
+
+| Instelling | Waarde | Figuur |
+|---|---|---|
+| Subject Name | "Supply in the request": de aanvrager kiest zelf de naam | 10.20 |
+| Application policies (EKU) | Client Authentication, Encrypting File System, Secure Email | 10.21 |
+| Inschrijfrechten | Authenticated Users: Read en Enroll. Elke domeingebruiker mag dus aanvragen | 10.22 |
+| Manager-goedkeuring | Niet vereist (`Requires Manager Approval: False`) | 10.23 |
+| Privésleutel | Exporteerbaar (`ExportableKey`) | 10.23 |
+
+Dat zijn de drie voorwaarden voor ESC1 samen: de aanvrager kiest de naam, het certificaat mag dienen voor clientauthenticatie, en een gewone gebruiker mag inschrijven zonder goedkeuring.
+
+**Entra CBA, tabblad Configure** (figuur 10.18).
+
+| Instelling | Waarde |
+|---|---|
+| Protection level (standaard) | **Multi-factor**: een certificaat telt als MFA |
+| Required affinity binding | Low |
+| Regel per uitgever | Alleen voor een andere CA in de tenant (`lab-DC01-CA`: single-factor). Voor de CA van `mfalab` is er geen regel, dus de standaard geldt |
+| Username binding | `PrincipalName` → `userPrincipalName` (low affinity); `RFC822Name` → `userPrincipalName` (low); `SKI` → `CertificateUserIDs` (high) |
+
+Het certificaat telt dus als twee factoren, en de koppeling aan het account gebeurt op de UPN in het certificaat (low affinity). Dat is precies de combinatie die ESC1 bruikbaar maakt in de cloud: wie de UPN kiest, kiest het account, en krijgt er het MFA-bewijs bij.
+
+**Conditional Access.** Een screenshot van 03/12/2026 toont een policy `12-MFA4-CBA-require` op **On**, voor All resources, met "specific users included and specific users excluded" (figuur 10.19).
+
 {: .todo }
-> - De instellingen van de template `Copy of User` (Subject Name, EKU's, inschrijfrechten) en de uitvoer van `certipy find`.
-> - Het tabblad Configure van Entra CBA: telt het certificaat als één of als twee factoren (protection level), en welke username binding is ingesteld.
-> - De stand van `MFA3-CBA-requireZ` tijdens de test. Op figuur 10.8, genomen bij het aanmaken, staat de policy op **Report-only**; in die stand wordt MFA niet afgedwongen. Bevestigen dat de policy op **On** stond toen de aanmelding in de cloud getest werd.
-> - De datum van de test.
+> - De policy op figuur 10.19 heet `12-MFA4-CBA-require`; de policy uit de oorspronkelijke test heette `MFA3-CBA-requireZ` en stond bij het aanmaken op Report-only (figuur 10.8). Nog te bevestigen: welke van de twee gold voor `MFA3-CBA-user` tijdens de aanmelding, en of de testgebruiker in de nieuwe policy is opgenomen. De gebruikers en de Grant-instelling van `12-MFA4-CBA-require` staan niet op de screenshot.
+> - De datum van de oorspronkelijke test. De aanvullingen dateren van 03/12/2026.
 
 ## Uitvoering
 
@@ -56,7 +79,24 @@ Met Certipy zoek je kwetsbare templates zo op:
 certipy find -u <gebruiker>@mfalab.local -p '<wachtwoord>' -dc-ip 192.168.10.10 -vulnerable
 ```
 
-Van dit commando is geen uitvoer vastgelegd.
+De uitvoer voor de template (figuur 10.23; de aanroep zelf staat niet op de screenshot):
+
+```
+Template Name                       : Copy of User
+Certificate Authorities             : mfalab-WIN-USEK4ELNA6C-CA-1
+Enabled                             : True
+Client Authentication               : True
+Enrollment Agent                    : False
+Any Purpose                         : False
+Enrollee Supplies Subject           : True
+Certificate Name Flag               : EnrolleeSuppliesSubject
+Private Key Flag                    : ExportableKey
+                                      UseLegacyProvider
+Extended Key Usage                  : Client Authentication
+                                      Secure Email
+                                      Encrypting File System
+Requires Manager Approval           : False
+```
 
 **2. Certificaten aanvragen in `certmgr.msc`.** Personal → Certificates → All Tasks → Request New Certificate, template `Copy of User`, en dan via de melding de eigenschappen invullen. Op het tabblad Subject zijn een Common name en als Alternative name een User principal name opgegeven. Zo zijn twee certificaten aangevraagd:
 
@@ -77,6 +117,14 @@ certipy req -u Administrator@mfalab.local -p '<wachtwoord>' -dc-ip 192.168.10.10
 
 Certipy vraagt het certificaat aan via RPC en schrijft het met de privésleutel naar `administrator.pfx` (figuur 10.15).
 
+Op 03/12/2026 is dezelfde aanvraag herhaald met een gewone domeingebruiker, `testuser@mfalab.local`:
+
+```
+certipy req -u 'testuser@mfalab.local' -p '<wachtwoord>' -ca 'mfalab-WIN-USEK4ELNA6C-CA-1' -template 'Copy of User' -upn 'administrator@mfalab.local' -dc-ip 192.168.10.10
+```
+
+De CA geeft ook dan een certificaat uit met UPN `administrator@mfalab.local` (figuur 10.24, Request ID 8). Dat is de eigenlijke escalatie van ESC1: een gewone gebruiker krijgt een certificaat op naam van de domeinbeheerder.
+
 **4. On-prem aanmelden met het certificaat.**
 
 ```
@@ -87,7 +135,7 @@ certipy auth -pfx administrator.pfx -dc-ip 192.168.10.10 -ldap-shell
 
 ## Resultaat
 
-**Geslaagd op beide fronten.**
+**Geslaagd on-prem; in de cloud aangemeld met het vervalste certificaat.**
 
 **On-prem.** Uitvoer van `certipy req`:
 
@@ -113,15 +161,27 @@ Uitvoer van `certipy auth`:
 
 De DC aanvaardt het certificaat over LDAPS (poort 636) en opent een LDAP-shell als `MFALAB\Administrator` (figuur 10.16). Het certificaat bevat geen object-SID ("Certificate has no object SID"); de koppeling aan het account gebeurt dus alleen op de UPN.
 
-**Cloud.** Entra ID vroeg na het e-mailadres om een certificaat en aanvaardde `DitMagAllesZijn` als geldige MFA. De Authenticator-app was niet nodig.
+**Cloud.** Entra ID vroeg na het e-mailadres om een certificaat en aanvaardde `DitMagAllesZijn`. De Authenticator-app was niet nodig.
+
+**Sign-in log** (figuur 10.25). Entra registreerde op 03/12/2026 om 09:24 UTC een geslaagde aanmelding:
+
+| Veld | Waarde |
+|---|---|
+| Status | Success |
+| Authentication requirement | Single-factor authentication |
+| Additional details | MFA requirement satisfied by claim in the token |
+
+Het log bevestigt dat de aanmelding slaagde en dat het token een MFA-claim droeg: het certificaat telde als MFA. Het bewijs dat een MFA-policy daarmee is omzeild, is nog niet sluitend. In het veld "Authentication requirement" staat single-factor, wat erop wijst dat voor deze aanmelding geen Conditional Access-policy MFA eiste.
 
 {: .todo }
-> Bewijs van de geslaagde aanmelding in de cloud: een screenshot van My Apps na het aanmelden en het sign-in log in Entra, met de authenticatiemethode (X.509-certificaat), of de MFA-vereiste als voldaan staat en welke Conditional Access-policy is toegepast.
+> Om de omzeiling hard te maken, uit dezelfde logregel: de gebruiker en de applicatie (Basic info), het tabblad Authentication details (methode "X.509 Certificate", multi-factor) en het tabblad Conditional Access (welke policy is toegepast, met resultaat Success). Als daar geen policy met Require MFA staat, is de claim "MFA-policy omzeild" niet aangetoond en moet de test herhaald worden met de policy op On voor `MFA3-CBA-user`. Ook een screenshot van My Apps na het aanmelden ontbreekt nog.
 
 ## Kanttekeningen
 
-- **De aanvraag met Certipy gebeurde met het account Administrator zelf.** `certipy req -u Administrator@mfalab.local` vraagt een certificaat voor Administrator aan met de inloggegevens van Administrator. Dat toont dat de template een vrij gekozen UPN aanvaardt en dat aanmelden met het certificaat werkt, maar nog geen escalatie van rechten. Voor een volledige ESC1-demo moet dezelfde aanvraag slagen met een gewone domeingebruiker die alleen inschrijfrechten op de template heeft.
-- **De aanvragen in `certmgr.msc`.** Onder welk account die gedaan zijn, is niet vastgelegd. Dezelfde opmerking geldt hier.
+- **De eerste aanvraag met Certipy gebeurde met het account Administrator zelf** en toonde dus nog geen escalatie. Dat is op 03/12/2026 rechtgezet met de aanvraag als `testuser` (figuur 10.24). Dat `testuser` geen bijzondere rechten heeft, staat niet op een screenshot; de inschrijfrechten voor Authenticated Users (figuur 10.22) maken het wel aannemelijk.
+- **Aanmelden met het certificaat van `testuser` is niet getoond.** De aanvraag overschreef `administrator.pfx`, maar `certipy auth` met dat nieuwe certificaat is niet opnieuw vastgelegd. De screenshot van `certipy auth` (figuur 10.16) is die van de eerste test.
+- **De aanvragen in `certmgr.msc`.** Onder welk account die gedaan zijn, is niet vastgelegd.
+- **De privésleutel is exporteerbaar.** De template zet `ExportableKey` (figuur 10.23). Een uitgegeven certificaat is dus met sleutel en al te kopiëren naar een ander toestel; het is niet aan hardware gebonden.
 - **Het certificaat voor de cloud stond in de Windows-certificaatstore.** De browser biedt het daarom rechtstreeks aan. Een aanvaller die met Certipy werkt, heeft een `.pfx` en moet die eerst importeren op het toestel waarmee hij aanmeldt.
 - **Geen CRL-endpoint.** In Entra is voor de CA geen CRL-endpoint ingesteld (figuur 10.4). Entra controleert dan niet of een certificaat is ingetrokken; een vervalst certificaat blijft bruikbaar tot het vervalt. Dit is nog niet getest (testplan 1.6).
 
@@ -182,3 +242,39 @@ De controletest met de verdediging aan (testplan 1.5) is nog niet uitgevoerd.
 **In de cloud aanmelden.**
 
 ![Figuur 10.17 — InPrivate-venster: certauth.login.microsoftonline.com vraagt een certificaat; DitMagAllesZijn wordt gekozen]({{ '/assets/img/pb10-17-certificaatkeuze-entra.jpg' | relative_url }})
+
+**Aanvullingen van 03/12/2026: configuratie.**
+
+![Figuur 10.18 — Entra CBA, tabblad Configure: standaard multi-factor, affinity binding Low, username binding op userPrincipalName]({{ '/assets/img/pb10-18-cba-instellingen.jpg' | relative_url }})
+
+*Figuur 10.18 — Entra CBA, tabblad Configure: standaard multi-factor, affinity binding Low, username binding op `userPrincipalName`*
+
+![Figuur 10.19 — Conditional Access-policy 12-MFA4-CBA-require: All resources, Enable policy op On]({{ '/assets/img/pb10-19-ca-policy-on.jpg' | relative_url }})
+
+*Figuur 10.19 — Conditional Access-policy `12-MFA4-CBA-require`: All resources, Enable policy op On*
+
+![Figuur 10.20 — Template Copy of User, tabblad Subject Name: "Supply in the request"]({{ '/assets/img/pb10-20-template-subject-name.jpg' | relative_url }})
+
+*Figuur 10.20 — Template `Copy of User`, tabblad Subject Name: "Supply in the request"*
+
+![Figuur 10.21 — Template Copy of User: Client Authentication bij de application policies]({{ '/assets/img/pb10-21-template-application-policies.jpg' | relative_url }})
+
+*Figuur 10.21 — Template `Copy of User`: Client Authentication bij de application policies*
+
+![Figuur 10.22 — Template Copy of User, tabblad Security: Authenticated Users hebben Read en Enroll]({{ '/assets/img/pb10-22-template-security.jpg' | relative_url }})
+
+*Figuur 10.22 — Template `Copy of User`, tabblad Security: Authenticated Users hebben Read en Enroll*
+
+![Figuur 10.23 — certipy find: Enrollee Supplies Subject en Client Authentication staan op True, geen manager-goedkeuring]({{ '/assets/img/pb10-23-certipy-find.jpg' | relative_url }})
+
+*Figuur 10.23 — `certipy find`: Enrollee Supplies Subject en Client Authentication staan op True, geen manager-goedkeuring*
+
+**Aanvullingen van 03/12/2026: aanval en resultaat.**
+
+![Figuur 10.24 — certipy req als de gewone gebruiker testuser: certificaat met UPN administrator@mfalab.local (wachtwoord onleesbaar gemaakt)]({{ '/assets/img/pb10-24-certipy-req-testuser.jpg' | relative_url }})
+
+*Figuur 10.24 — `certipy req` als de gewone gebruiker `testuser`: certificaat met UPN `administrator@mfalab.local` (wachtwoord onleesbaar gemaakt)*
+
+![Figuur 10.25 — Sign-in log: Success, "Single-factor authentication", "MFA requirement satisfied by claim in the token"]({{ '/assets/img/pb10-25-signin-log.jpg' | relative_url }})
+
+*Figuur 10.25 — Sign-in log: Success, "Single-factor authentication", "MFA requirement satisfied by claim in the token"*

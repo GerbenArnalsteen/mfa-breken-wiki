@@ -11,7 +11,7 @@ parent: "Naslag"
 | 1 | Pad A: SMS, push, passkey en CBA zijn getest en staan sinds 02/12/2026 op de pagina Pad A. Nog aan te vullen: de datum van de tests, de gebruikte phishlet, de commando's met uitvoer, en de namen van de security-groep en de Conditional Access-policy. Software-OTP en hardware-OTP zijn niet getest | Pad A |
 | 2 | OAuth-specifieke demo (device code of consent phishing): uitgevoerd of analyse? | Pad A |
 | 3 | Pad C: resultaten, screenshots, scripts en terminaluitvoer staan sinds 02/12/2026 in PB-15, PB-16 en PB-17. De 10 video's staan op de pagina Demo's. Nog aan te vullen: de proximity-mechanismen (USB, BLE, NFC) uitschrijven; het join-type en de policies bij de WHFB-test | Pad C |
-| 5 | Pad D: commando's, opstelling en screenshots staan sinds 26/11/2026 in PB-10. Nog aan te vullen: templateconfiguratie en `certipy find`, tabblad Configure van Entra CBA (factoren en mapping), stand van de Conditional Access-policy (Report-only of On), sign-in log van de aanmelding in de cloud, en de aanvraag herhalen met een gewone domeingebruiker | Pad D |
+| 5 | Pad D: PB-10 is op 03/12/2026 aangevuld met de templateconfiguratie, `certipy find`, de CBA-instellingen, de aanvraag als gewone gebruiker en het sign-in log. Nog open: het sign-in log toont "Single-factor authentication", dus de tabbladen Authentication details en Conditional Access zijn nodig om de MFA-omzeiling hard te maken; welke policy gold voor de testgebruiker; `certipy auth` met het certificaat van `testuser` | Pad D |
 | 6 | SAML: beslissing analyse of test-SP | Team |
 | 7 | Duur van de wachtwoordblokkade (smart lockout) | Pad B |
 | 8 | Exacte namen van de policies voor het platform en de toestelregistratie controleren in de tenant | Pad B |

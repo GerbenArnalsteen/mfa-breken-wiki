@@ -20,7 +20,7 @@ Dit document zet per protocol op een rij wat er al is, wat er nog moet gebeuren 
 
 | Protocol | Wat er nu is | Status | Wat ontbreekt |
 |---|---|---|---|
-| CBA | ESC1 uitgevoerd in Pad D, on-prem en cloud | Getest, grotendeels gedocumenteerd (PB-10) | Templateconfiguratie, CBA-binding, sign-in log; controletest met correcte PKI |
+| CBA | ESC1 uitgevoerd in Pad D, on-prem en cloud | Getest en gedocumenteerd (PB-10, aangevuld 03/12/2026) | Sluitend bewijs van de MFA-omzeiling in het sign-in log; controletest met correcte PKI; intrekkingstest |
 | SAML | Theorie en analyse (4.2) | Alleen analyse | Een test-SP en tests op de assertion en de handtekeningvalidatie |
 | OAuth 2.0 | Tokenkant (Pad B) en protocoltest op 22/11/2026: device code, familietokens, wachtwoord-flow (PB-11 tot PB-14) | Grotendeels getest | Consent phishing en de tests op redirect, PKCE en `state` (eigen app-registratie nodig) |
 | OIDC | Eigen relying party en aanvalsharnas op 02/12/2026: validatie van het ID-token, `nonce`, verwarring tussen ID-token en access-token (PB-18) | Getest | De controle op `state`; een test tegen een externe bibliotheek |
@@ -45,10 +45,10 @@ Voor SAML en OAuth zijn app-registraties of enterprise apps nodig. Eerst nagaan 
 
 | # | Taak | Resultaat |
 |---|---|---|
-| 1.1 | Certipy-commando's vastleggen (`certipy find`, `certipy req`, `certipy auth`) met uitvoer. Stand 26/11/2026: `req` en `auth` staan in PB-10; `find` ontbreekt, en `req` moet herhaald worden met een gewone domeingebruiker | Reproduceerbare stappen in PB-10 |
-| 1.2 | Templateconfiguratie documenteren (Supply in the request, EKU, inschrijfrechten). Stand 26/11/2026: nog open | Screenshot + beschrijving |
-| 1.3 | Entra CBA-configuratie documenteren: telt het certificaat als één of twee factoren, welke mapping (naam, of uitgever + serienummer/SKI). Stand 26/11/2026: CA-upload, groep en Conditional Access-policy staan in PB-10; factoren en mapping nog open, en nagaan of de policy op On stond | Screenshot + beschrijving |
-| 1.4 | Screenshots van de aanmelding on-prem en in de cloud, plus het sign-in log in Entra. Stand 26/11/2026: on-prem en de certificaatkeuze in de browser staan in PB-10; het resultaat na aanmelden en het sign-in log ontbreken | Bewijs in het rapport |
+| 1.1 | Certipy-commando's vastleggen (`certipy find`, `certipy req`, `certipy auth`) met uitvoer. Stand 03/12/2026: `find`, `req` en `auth` staan in PB-10, en `req` is herhaald met een gewone domeingebruiker; `auth` met dat certificaat is niet opnieuw vastgelegd | Reproduceerbare stappen in PB-10 |
+| 1.2 | Templateconfiguratie documenteren (Supply in the request, EKU, inschrijfrechten). Stand 03/12/2026: gedaan (Subject Name, EKU, inschrijfrechten, `certipy find`) | Screenshot + beschrijving |
+| 1.3 | Entra CBA-configuratie documenteren: telt het certificaat als één of twee factoren, welke mapping (naam, of uitgever + serienummer/SKI). Stand 03/12/2026: gedaan. Het certificaat telt als multi-factor; de mapping is op UPN met low affinity. Open: welke Conditional Access-policy gold voor de testgebruiker | Screenshot + beschrijving |
+| 1.4 | Screenshots van de aanmelding on-prem en in de cloud, plus het sign-in log in Entra. Stand 03/12/2026: het sign-in log staat in PB-10, maar toont "Single-factor authentication"; de tabbladen Authentication details en Conditional Access ontbreken, net als het scherm na het aanmelden | Bewijs in het rapport |
 | 1.5 | Controletest: dezelfde aanval met de verdediging aan (Supply in the request uit, of sterke mapping) | Aanval faalt: onderbouwt de score 7 voor "correct beheerd" |
 | 1.6 | Intrekking testen: certificaat intrekken en opnieuw aanmelden (wordt de CRL gecontroleerd?) | Aanvaard of geweigerd |
 | 1.7 | Optioneel: exporteerbaarheid van de privésleutel testen (software-sleutel tegenover TPM) | Onderbouwt het criterium "binding" |
