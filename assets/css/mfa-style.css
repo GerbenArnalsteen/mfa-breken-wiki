@@ -68,13 +68,13 @@ body {
 /* Smallere zijbalk met een vaste breedte, ook op brede schermen */
 @media (min-width: 50rem) {
   .side-bar {
-    width: 13.5rem;
-    min-width: 13.5rem;
+    width: 14.5rem;
+    min-width: 14.5rem;
     align-items: stretch;
   }
 
   .side-bar + .main {
-    margin-left: 13.5rem;
+    margin-left: 14.5rem;
     max-width: none;
   }
 
@@ -174,6 +174,38 @@ body {
 .nav-list .nav-list-item > .nav-list .nav-list-item .nav-list-link.active,
 .nav-list .nav-list-item > .nav-list .nav-list-item .nav-list-link:hover {
   color: #ffffff;
+}
+
+/* Onderliggende pagina's: kleiner en minder ver ingesprongen, zodat titels minder afbreken */
+.nav-list .nav-list-item > .nav-list {
+  padding-left: 0.5rem;
+}
+
+.nav-list .nav-list-item > .nav-list .nav-list-item .nav-list-link {
+  font-size: 0.8rem;
+  line-height: 1.35;
+  min-height: 0;
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
+}
+
+/* Dunne, donkere schuifbalk in de zijbalk */
+.site-nav {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+
+.site-nav::-webkit-scrollbar {
+  width: 8px;
+}
+
+.site-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.site-nav::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 4px;
 }
 
 .site-footer {
