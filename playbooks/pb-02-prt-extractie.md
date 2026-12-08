@@ -24,6 +24,11 @@ parent: "Playbooks"
 
 Vier lagen werkten hier samen: Windows Defender verwijdert offensieve programma's; Tamper Protection vergrendelt de Defender-instellingen, ook voor een lokale beheerder (`Set-MpPreference -DisableRealtimeMonitoring $true` gaf geen fout maar had geen effect); Intune vergrendelt de beveiligingsinstellingen; de TPM geeft de privésleutels niet vrij. Ook nadat de antiviruslaag via een Intune-exclusie was weggenomen, bleef de extractie mislukken op de TPM-binding. Dat is het bedoelde gedrag van de TPM.
 
+**Foutmeldingen onderweg.**
+
+- `Get-AADIntUserPRTKeys -CloudAP` bestaat niet meer vanaf AADInternals v0.9.7: "A parameter cannot be found that matches parameter name 'CloudAP'". Het commando heet nu `Get-AADIntUserPRTKeysFromCloudAP`.
+- `Get-AADIntUserPRTKeysFromCloudAP` gaf "The file 'C:\Users\28_tu_whbf\AppData\Local\Temp\AADInternals8453.exe' was not found": Defender had het gegenereerde hulpprogramma al verwijderd.
+
 ## Commando's
 
 ```

@@ -85,6 +85,19 @@ Resultaat: geslaagd on-prem; in de cloud aangemeld met het vervalste certificaat
 
 *Device code phishing* is de enige flow waarbij de aanvaller de flow start namens het slachtoffer. Het slachtoffer meldt aan op de echte Microsoft-pagina met eigen wachtwoord en MFA; de aanvaller, die het token-endpoint bevraagt, ontvangt de tokens. *Consent phishing* vraagt nooit om een wachtwoord: het slachtoffer geeft zelf toestemming aan een kwaadaardige applicatie, die daarna met `offline_access` langdurig toegang houdt.
 
+**De flows.** OAuth kent meerdere flows (grant types). Welke toegelaten zijn, bepaalt mee het aanvalsoppervlak.
+
+| Flow | Waarvoor | Status |
+|---|---|---|
+| Authorization Code met PKCE | Webapps, mobiele apps, single-page apps | Aanbevolen; de standaardkeuze |
+| Client Credentials | Machine naar machine, zonder gebruiker | Prima voor dat doel |
+| Device Authorization Grant (device code) | Toestellen met beperkte invoer; de gebruiker keurt goed op een tweede toestel | Bruikbaar, maar misbruikt voor phishing (PB-11) |
+| Refresh Token | Een nieuw access-token zonder opnieuw aan te melden | Standaardonderdeel |
+| Implicit | Oude flow die het token in de browserredirect teruggaf | Afgeraden; verdwijnt in OAuth 2.1 |
+| Resource Owner Password Credentials (wachtwoord-flow) | De applicatie neemt zelf het wachtwoord aan | Afgeraden; verdwijnt in OAuth 2.1 (PB-14) |
+
+**De maatstaf: RFC 9700.** In januari 2025 publiceerde de IETF RFC 9700, de best current practice voor de beveiliging van OAuth 2.0 en de basis van OAuth 2.1. De kernpunten: PKCE verplicht voor elke authorization-code-flow; de implicit flow en de wachtwoord-flow afgeschaft; exacte vergelijking van de redirect-URI; bescherming tegen mix-up-aanvallen via de `iss`-parameter; en tokens die aan de afzender gebonden zijn (via mTLS of DPoP), zodat een gestolen bearer-token alleen niet volstaat. Bij elke aanval hieronder is aan te wijzen welke aanbeveling ze had voorkomen.
+
 **Uitgevoerde aanvallen — Getest.** OAuth is op twee manieren getest. De tokenkant is in Pad B aangetoond: tokens verkrijgen met enkel een wachtwoord, een refresh-token hergebruiken en een PRT inwisselen voor access-tokens (hoofdstuk 5). Daarnaast is het protocol zelf getest, los van een MFA-methode, op 22/11/2026 met roadtx en rechtstreekse aanvragen aan het token-endpoint.
 
 | Test | Wat het toont | Resultaat | Playbook |

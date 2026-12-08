@@ -29,8 +29,27 @@ parent: "Naslag"
 - Dirk-jan Mollema — ROADtools en onderzoek naar PRT en toestelregistratie (dirkjanm.io)
 - Nestori Syynimaa — AADInternals (aadinternals.com)
 - SpecterOps — Certified Pre-Owned (ESC-reeks voor AD CS)
-- Kuba Gretzky — Evilginx
+- Kuba Gretzky — Evilginx (GitHub `kgretzky/evilginx2`)
+- Fabian Bader — TokenTacticsV2 (GitHub `f-bader/TokenTacticsV2`)
+- Oliver Lyak — Certipy (GitHub `ly4k/Certipy`)
+- Yubico — python-fido2 en YubiKey Manager
+- MITRE ATT&CK — Evilginx (S9003)
 - Expel — analyse en rechtzetting van de PoisonSeed-claim over FIDO2-relaying
+
+**Achtergrond bij OAuth en tokendiefstal**
+
+- Auth0, Okta, Curity, Duende — uitleg van de protocollen en het verschil tussen OAuth en OIDC
+- Proofpoint, Sophos/Secureworks, CSO Online, Infosecurity Magazine — device code phishing en Storm-2372
+- HYPR, NetSPI, Deepwatch, Microsoft Security Blog — AiTM en Evilginx
+- Doyensec, Praetorian — code-onderschepping, `redirect_uri` en PKCE
+- Obsidian Security — consent phishing en het incident bij Salesloft-Drift
+- Xintra, dirkjanm.io — tokentypes in Entra ID en PRT-phishing
+
+**Labomgeving**
+
+- Broadcom — VMware Workstation Pro, gratis sinds november 2024; een vTPM vereist VM-encryptie
+- Microsoft — Microsoft 365 Developer Program: de gratis E5-sandbox is sinds februari 2024 beperkt
+- Yubico — knowledgebase over het doorgeven van een YubiKey aan een VMware-gast
 
 {: .todo }
 > Bronnen aanvullen met exacte URL's en raadpleegdatum, en met de bronnen van Pad A, C en D.

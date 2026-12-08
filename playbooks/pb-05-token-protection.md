@@ -26,6 +26,11 @@ roadtx prtauth -r https://outlook.office365.com
 # Run 3 en 4: dezelfde commando's met een Windows-user-agent
 $ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 Edg/130.0.0.0'
 roadtx gettokens -u 28_tu_token@aplab.be -p '<wachtwoord>' -r https://outlook.office365.com -ua $ua
+roadtx refreshtokento -r https://outlook.office365.com -ua $ua
+roadtx prtauth -r https://outlook.office365.com -ua $ua
+
+# Het verkregen token decoderen
+roadtx describe -f .roadtools_auth
 ```
 
 | Run | Policy | User-agent | Wachtwoord-aanmelding | Refresh-token replay | PRT van aanvallerstoestel |
@@ -58,12 +63,25 @@ roadtx gettokens -u 28_tu_token@aplab.be -p '<wachtwoord>' -r https://outlook.of
 
 **Bevinding 2: Token Protection blokkeert ongebonden tokens.** Zodra de aanvraag als Windows herkend werd, zijn de wachtwoord-aanmelding en de refresh-token replay geweigerd. Het aanmeldlogboek toont voor beide `28-CA-TokenProtection` met resultaat Failure; de policies van andere teams staan op "Not applied", dus de blokkade komt alleen van onze policy.
 
-**Bevinding 3: de PRT van een door de aanvaller geregistreerd toestel wordt niet geblokkeerd.** `prtauth` bleef slagen. Het verkregen access-token bevat `aud` = `https://outlook.office365.com`, `amr` = `pwd`, `rsa`, en als `deviceid` het ID van `attackerdevice` (vergeleken met Entra admin center). Het is uitgegeven nadat de policy was aangezet.
+**Bevinding 3: de PRT van een door de aanvaller geregistreerd toestel wordt niet geblokkeerd.** `prtauth` bleef slagen. Het verkregen access-token bevat `aud` = `https://outlook.office365.com`, `amr` = `pwd`, `rsa`, en als `deviceid` het ID van `attackerdevice` (vergeleken met Entra admin center). Het is uitgegeven nadat de policy was aangezet. De volledige claims uit `roadtx describe`: `upn` = `28_tu_token@aplab.be`, `app_displayname` = Microsoft Azure CLI (`appid` `04b07795-8ddb-461a-bbee-02f9e1bf7b46`), `deviceid` = `3925ddff-8870-4766-affc-985716863023`, `iat` = 17/11/2026 18:15:32Z, `enfpolids` = `[]`.
 
-**BrowserCore op de victim (run 5).** Met de policy actief herhaalden we de aanval uit sectie 5.4.2. Het PRT-token ophalen lukte nog, maar het inwisselen voor een Exchange Online-token werd geweigerd met fout 530084. Token Protection stopt deze aanval dus voor de beschermde resources.
+De blokkades in run 3 vielen om 18:06:57Z (`gettokens`, interactive) en 18:07:22Z (`refreshtokento`, non-interactive), met de melding `AADSTS530084: Access has been blocked by conditional access token protection policy configured by this organization.`
+
+**BrowserCore op de victim (run 5).** Met de policy actief herhaalden we de aanval uit sectie 5.4.2:
+
+```
+$prtToken = Get-AADIntUserPRTToken -Method BrowserCore              # geslaagd
+Get-AADIntAccessTokenForEXO -PRTToken $prtToken -SaveToCache          # geblokkeerd
+```
+
+ Het PRT-token ophalen lukte nog, maar het inwisselen voor een Exchange Online-token werd geweigerd met fout 530084. Token Protection stopt deze aanval dus voor de beschermde resources.
 
 ![Figuur 8.6 — Run 5: de BrowserCore-aanval wordt geblokkeerd door Token Protection]({{ '/assets/img/image13.png' | relative_url }})
 
 *Figuur 8.6 — Run 5: de BrowserCore-aanval wordt geblokkeerd door Token Protection*
 
 Het contrast is opvallend: de PRT van het echte, beheerde toestel wordt via BrowserCore geblokkeerd, terwijl de PRT van het aanvallerstoestel via roadtx doorgelaten wordt. Onze vermoedelijke verklaring, die we niet konden verifiëren: BrowserCore levert een PRT-cookie voor een browser-aanmelding, wat geen toestelgebonden sessie oplevert, terwijl roadtx de aanvraag rechtstreeks ondertekent met de sessiesleutel van de PRT.
+
+**Niet getest.** Of het token voor Intune MDM, een resource buiten de policy, via BrowserCore nog te verkrijgen is.
+
+**Valkuil.** Non-interactive aanmeldingen (refresh-token en PRT) staan in het aanmeldlogboek onder "User sign-ins (non-interactive)", worden gegroepeerd en lopen tot een kwartier achter.

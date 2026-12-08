@@ -9,6 +9,7 @@ has_children: true
 Alles om de omgeving na te bouwen.
 
 - [Architectuur]({{ '/lab/architectuur/' | relative_url }})
+- [Benodigdheden en bouwvolgorde]({{ '/lab/benodigdheden/' | relative_url }}): hardware, software, tooling en de volgorde van opbouwen
 - [Tenant en policies]({{ '/lab/tenant-en-policies/' | relative_url }})
 - [Victim-VM]({{ '/lab/victim-vm/' | relative_url }})
 - [Attacker-VM's]({{ '/lab/attacker-vms/' | relative_url }})

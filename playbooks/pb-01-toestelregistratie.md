@@ -39,4 +39,6 @@ roadtx prtauth -r https://graph.microsoft.com
 
 **Waarom het slaagt.** De registratie vereiste in deze configuratie geen MFA, en de PRT wordt uitgegeven aan wie het toestelcertificaat en de transportsleutel bezit. Bij een zelf geregistreerd toestel is dat de aanvaller.
 
-**Onderweg opgelost.** Een nieuw Entra-account heeft een tijdelijk wachtwoord dat eerst via `myaccount.microsoft.com` gewijzigd moet worden; roadtx ondersteunt die flow niet.
+**Onderweg opgelost.** `roadtx -u ...` zonder subcommando geeft `invalid choice`: het subcommando `gettokens` moet erbij. Een nieuw Entra-account heeft een tijdelijk wachtwoord dat eerst via `myaccount.microsoft.com` gewijzigd moet worden; roadtx ondersteunt die flow niet.
+
+**Goed om te weten.** roadtx bewaart de tokens in `.roadtools_auth` in de huidige map; het veld voor het refresh-token heet `refreshToken`. Met `roadtx describe -f .roadtools_auth` decodeer je het access-token. De sleutel en het certificaat van het toestel staan in `attackerdevice.key` en `attackerdevice.pem`.

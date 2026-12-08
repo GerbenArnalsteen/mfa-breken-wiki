@@ -16,6 +16,16 @@ parent: "Playbooks"
 
 Om de omzeiling uit bevinding 1 te sluiten, voegden we `28-CA-BlockUnknownPlatform` toe: blokkeer Exchange Online voor elk platform behalve Windows.
 
+Policy: gebruiker `28_tu_token`, resource Exchange Online, device platforms "include Any, exclude Windows", Grant: Block access, status On. Datum: 17/11/2026.
+
+```
+$ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 Edg/130.0.0.0'
+roadtx prtauth -r https://outlook.office365.com -ua $ua
+roadtx refreshtokento -r https://outlook.office365.com -ua $ua
+roadtx prtauth -r https://outlook.office365.com
+roadtx gettokens -u 28_tu_token@aplab.be -p '<wachtwoord>' -r https://outlook.office365.com
+```
+
 | Commando | User-agent | Resultaat |
 |---|---|---|
 | `roadtx gettokens` (wachtwoord) | Standaard | **Geblokkeerd** (AADSTS53003) |
