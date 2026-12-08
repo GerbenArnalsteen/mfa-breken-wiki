@@ -13,7 +13,7 @@ De wiki bevat de volledige uitwerking: elke stap, elk commando en elke screensho
 
 | Verslag | Inhoud | Pagina's |
 |---|---|---|
-| [Technisch eindrapport]({{ '/assets/verslagen/Eindrapport-MFA-breken.pdf' | relative_url }}) | Alle protocollen, tokens, MFA-methoden, verdedigingen, quantumanalyse, scorekaart en aanbevelingen | 49 |
+| [Technisch eindrapport]({{ '/assets/verslagen/Eindrapport-MFA-breken.pdf' | relative_url }}) | Alle protocollen, tokens, MFA-methoden, verdedigingen, quantumanalyse, scorekaart en aanbevelingen | 45 |
 
 ## Deelverslagen per protocol
 
