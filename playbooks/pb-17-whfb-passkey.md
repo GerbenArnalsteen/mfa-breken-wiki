@@ -30,8 +30,11 @@ WHFB is een platform-authenticator: de privésleutel wordt aangemaakt in de TPM 
 
 **Waarom niet op de eigen laptop.** De testlaptop van Pad C is een persoonlijk toestel; een Entra-join met de schooltenant is bewust vermeden. Windows Hello was er bovendien geblokkeerd ("deze pincode werkt niet voor de bronnen van uw organisatie", afkomstig van een los gekoppeld AP-account). Zonder werkende Hello kan er geen platform-passkey gemaakt worden.
 
+- Join-type: Entra-joined. Dit is dezelfde VM als in de tests van Pad B; bij de opbouw is dat gecontroleerd met `dsregcmd /status` (`AzureADJoined: YES`, `AzureADPRT: YES`, `NgcSet: YES`), zie [Victim-VM]({{ '/lab/victim-vm/' | relative_url }}).
+- Policies: voor `28_tu_whbf` bestaan `28-CA-TokenProtection` (Exchange Online en SharePoint Online) en `28-CA-BlockDeviceCode`. Geen van beide raakt de twee tests hier: de aanmelding bij Windows en een aanvraag van webauthn.io.
+
 {: .todo }
-> Startcondities aanvullen: het join-type van de VM en welke policies op dat moment actief waren.
+> Een screenshot van `dsregcmd /status` op de dag van de test toevoegen, en noteren of de twee policies op 26/11/2026 aan- of uitstonden.
 
 ## Uitvoering
 

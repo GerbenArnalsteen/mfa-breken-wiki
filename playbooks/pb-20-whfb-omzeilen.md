@@ -1,0 +1,133 @@
+---
+title: "PB-20 WHFB omzeilen: testplan"
+nav_order: 20
+parent: "Playbooks"
+---
+
+# PB-20 WHFB omzeilen: testplan
+
+| | |
+|---|---|
+| **Pad** | B, met de proxy van Pad A voor test 1 en 2 |
+| **Doel** | Nagaan langs welke wegen een account met Windows Hello for Business toch over te nemen is, naast de vergelijking van PIN en wachtwoord |
+| **Tooling** | Evilginx 3.3.0, roadtx, AADInternals, de browser |
+| **Waar** | Victim-VM (Entra-joined, vTPM, `28_tu_whbf`), Attacker Linux, Attacker Windows |
+| **Status** | Aan te vullen — testplan, nog niet uitgevoerd |
+
+De onderzoeksvraag (PIN van 4 cijfers tegenover wachtwoord van 12 tekens) is geen aanval op WHFB. Dit playbook bundelt de aanvallen die WHFB zelf of het account eromheen op de proef stellen.
+
+## Wat al getest is
+
+| Test | Resultaat | Playbook |
+|---|---|---|
+| De sleutels en de PRT exporteren | Geblokkeerd door TPM, Defender, Tamper Protection en Intune | [PB-02]({{ '/playbooks/pb-02-prt-extractie/' | relative_url }}) |
+| Een PRT-token laten uitgeven via BrowserCore | Geslaagd: token voor Exchange Online en Intune MDM | [PB-03]({{ '/playbooks/pb-03-browsercore/' | relative_url }}) |
+| Dezelfde aanval met Token Protection | Geblokkeerd (530084) | [PB-05]({{ '/playbooks/pb-05-token-protection/' | relative_url }}) |
+| De PIN raden | TPM vergrendelt na 31 pogingen, daarna één per 10 minuten | [PB-08]({{ '/playbooks/pb-08-tpm-lockout/' | relative_url }}) |
+| WHFB gebruiken op een ander domein | Niet aangeboden | [PB-17]({{ '/playbooks/pb-17-whfb-passkey/' | relative_url }}) |
+
+## Wat nog te testen is
+
+| # | Test | Vraag | Verwachting | Nodig |
+|---|---|---|---|---|
+| 1 | AiTM-proxy tegen het WHFB-account | Krijgt de proxy een bruikbare sessie als de gebruiker Windows Hello kiest? | Mislukt, zoals bij de passkey | Proxy van Pad A, victim |
+| 2 | Terugval op het wachtwoord | Is het account te kapen door WHFB links te laten liggen? | Slaagt zolang het wachtwoord een geldige methode is | Proxy van Pad A, victim |
+| 3 | Het PRT-cookie op een ander toestel | Werkt het cookie uit BrowserCore ook buiten de victim? | Onbekend; Token Protection zou het moeten blokkeren voor de beschermde resources | Victim, Attacker Windows |
+| 4 | Een eigen Hello-sleutel registreren | Kan een aanvaller met een buitgemaakt token een WHFB-sleutel op naam van het slachtoffer toevoegen? | Slaagt als het token een verse MFA-claim draagt | Attacker Windows, roadtx |
+| 5 | De PIN resetten | Wat vraagt Windows bij "Ik ben mijn pincode vergeten"? | De PIN is zo sterk als de methoden die de reset toelaat | Victim |
+
+## Startcondities
+
+- Victim-VM: Entra-joined, vTPM, WHFB-PIN ingesteld; account `28_tu_whbf` met lokale adminrechten (zie [Victim-VM]({{ '/lab/victim-vm/' | relative_url }})).
+- Maak vóór elke test een snapshot van de victim.
+- Noteer per test welke Conditional Access-policies aanstaan. Voor `28_tu_whbf` bestaan `28-CA-TokenProtection` en `28-CA-BlockDeviceCode` (zie [Tenant en policies]({{ '/lab/tenant-en-policies/' | relative_url }})); zet ze voor de basismeting uit en herhaal daarna met de policy aan.
+- Voor test 1 en 2 moet het account uit de CBA-eis van de tenant gehaald zijn, anders breekt elke aanmelding via de proxy op `certauth` (valkuil 27).
+
+## Test 1 — AiTM-proxy tegen het WHFB-account
+
+1. Start Evilginx en vraag de lure-URL op, zoals bij [Pad A]({{ '/paden/pad-a/' | relative_url }}).
+2. Open de lure-URL op de victim in een incognitovenster.
+3. Vul `28_tu_whbf@aplab.be` in en kies aanmelden met Windows Hello of een beveiligingssleutel.
+4. Noteer wat de browser toont en wat de console van Evilginx meldt.
+
+**Verwacht.** Het WHFB-credential is gebonden aan `login.microsoft.com`. Via het domein van de proxy biedt Windows het niet aan, of de aanmelding loopt vast, zoals bij de passkey in [PB-16]({{ '/playbooks/pb-16-authenticator-passkey/' | relative_url }}) (test D3).
+
+**Vast te leggen.** Een schermopname, de melding in de browser, en of Evilginx een sessie registreert.
+
+## Test 2 — Terugval op het wachtwoord
+
+1. Dezelfde lure-URL, hetzelfde account.
+2. Kies nu niet Windows Hello, maar "Andere manier om aan te melden" en gebruik het wachtwoord, met de MFA-methode die het account daarnaast heeft.
+3. Slaagt de aanmelding, kopieer dan de sessiecookie uit `sessions <id>` en speel ze af in een schone browser.
+4. Herhaal met een Conditional Access-policy op `28_tu_whbf` met Grant: Require authentication strength "Phishing-resistant MFA".
+
+**Verwacht.** Zonder de policy slaagt de aanval: WHFB is niet gebroken, maar omzeild via het wachtwoord. Met de policy weigert Entra de aanmelding met het wachtwoord.
+
+**Vast te leggen.** Welke methoden het aanmeldscherm aanbiedt, of de cookie-replay werkt, en het sign-in log van beide pogingen (tabblad Conditional Access).
+
+## Test 3 — Het PRT-cookie op een ander toestel
+
+1. Op de victim, in PowerShell 7 als beheerder:
+
+   ```
+   $prtToken = Get-AADIntUserPRTToken -Method BrowserCore
+   $prtToken
+   ```
+
+2. Kopieer de waarde naar de Attacker Windows.
+3. Open daar een schone browser, ga naar `login.microsoftonline.com` en zet een cookie met de naam `x-ms-RefreshTokenCredential`, de waarde uit stap 1 en de vlaggen Secure en HttpOnly.
+4. Ga naar `https://outlook.office.com` en noteer of de sessie opent.
+5. Herhaal met `28-CA-TokenProtection` aan.
+
+**Verwacht.** Het cookie is kort geldig en bevat een nonce; of het buiten de victim werkt, is precies wat de test moet uitwijzen. Met Token Protection verwachten we een weigering voor Exchange Online.
+
+**Vast te leggen.** De tijd tussen het ophalen en het gebruiken van het cookie, het resultaat in de browser, en het sign-in log met het toestel-ID.
+
+## Test 4 — Een eigen Hello-sleutel registreren
+
+Het idee komt uit het onderzoek van Dirk-jan Mollema: wie een token van het slachtoffer heeft dat een verse MFA-claim draagt, kan daarmee een nieuwe WHFB-sleutel op naam van de gebruiker laten registreren. De aanvaller heeft daarna een eigen sleutel voor dat account, los van de TPM van het slachtoffer.
+
+1. Verkrijg een token van `28_tu_whbf` met een MFA-claim, bijvoorbeeld via device code phishing ([PB-11]({{ '/playbooks/pb-11-device-code-phishing/' | relative_url }})) waarbij het slachtoffer met WHFB of MFA aanmeldt.
+2. Registreer een toestel en vraag een PRT aan, zoals in [PB-01]({{ '/playbooks/pb-01-toestelregistratie/' | relative_url }}).
+3. Verrijk de PRT met de MFA-claim en registreer de sleutel. roadtx heeft daarvoor de subcommando's `prtenrich` en `winhello`; lees de opties na:
+
+   ```
+   roadtx prtenrich -h
+   roadtx winhello -h
+   ```
+
+4. Vraag met de nieuwe sleutel een PRT aan en haal een access-token op.
+
+**Verwacht.** De registratie slaagt alleen binnen een kort venster na de MFA-stap. Met `28-CA-DeviceRegMFA` op het account zou de toestelregistratie in stap 2 al moeten stranden ([PB-07]({{ '/playbooks/pb-07-mfa-bij-registratie/' | relative_url }})).
+
+**Vast te leggen.** De gebruikte commando's met uitvoer, of de nieuwe sleutel bij de authenticatiemethoden van de gebruiker in Entra verschijnt, en het sign-in log.
+
+{: .note }
+> De exacte opties van `prtenrich` en `winhello` zijn hier niet uitgeschreven: ze zijn niet door ons getest en verschillen per versie van roadtx. Vul ze in bij de uitvoering.
+
+## Test 5 — De PIN resetten
+
+1. Kies op het vergrendelscherm van de victim "Ik ben mijn pincode vergeten".
+2. Noteer elke stap: welke gegevens Windows vraagt en welke MFA-methode volstaat.
+3. Stel een nieuwe PIN in en controleer met `dsregcmd /status` of `NgcSet` nog op YES staat.
+
+**Verwacht.** De reset vraagt een aanmelding bij Entra met MFA. Volstaan daar wachtwoord en SMS, dan beschermt de PIN niet beter dan die twee.
+
+**Vast te leggen.** Screenshots van elke stap en de methode waarmee de reset lukte.
+
+## Kanttekening bij het lab
+
+De victim heeft een vTPM, geen hardware-TPM. Wie de VM-bestanden en het encryptiewachtwoord heeft, kan de hele VM klonen, met de sleutels erbij. Dat is een beperking van het lab en geen zwakte van WHFB; op een fysiek toestel zit de sleutel in een chip die niet te kopiëren is.
+
+## Resultaat
+
+{: .todo }
+> Per test: de datum, de actieve policies, het resultaat (geslaagd, geblokkeerd of niet uitvoerbaar) en het bewijs. Werk daarna sectie 6.8 van [MFA-methoden]({{ '/theorie/mfa-methoden/' | relative_url }}) en de rij WHFB in sectie 10.6 van de [scorekaart]({{ '/resultaten/scorekaart/' | relative_url }}) bij.
+
+| # | Test | Datum | Policies | Resultaat | Bewijs |
+|---|---|---|---|---|---|
+| 1 | AiTM-proxy tegen WHFB | | | | |
+| 2 | Terugval op het wachtwoord | | | | |
+| 3 | PRT-cookie op een ander toestel | | | | |
+| 4 | Eigen Hello-sleutel registreren | | | | |
+| 5 | PIN resetten | | | | |

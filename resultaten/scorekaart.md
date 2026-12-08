@@ -214,7 +214,7 @@ Pad A heeft de AiTM-aanval met Evilginx tegen vier methoden uitgevoerd. De uitko
 | Passkey (FIDO2) | **Bestand** | De WebAuthn-assertion is gebonden aan de echte origin; het domein van de proxy komt niet overeen | Getest |
 | CBA (certificaat, tenant-breed) | **Bestand** | Het clientcertificaat in mTLS kan niet door de proxy; de flow breekt op `certauth` | Getest |
 | Software-OTP, hardware-OTP, phone sign-in | Niet uitgevoerd; verwacht zoals SMS en push | Een code of goedkeuring is door te sturen | Analyse |
-| WHFB | Niet uitgevoerd; verwacht zoals de passkey | De sleutel is aan het toestel en het domein gebonden | Analyse |
+| WHFB | Niet uitgevoerd; verwacht zoals de passkey | De sleutel is aan het toestel en het domein gebonden | Analyse; gepland in [PB-20]({{ '/playbooks/pb-20-whfb-omzeilen/' | relative_url }}) |
 
 **As 2 — de verdedigingslaag.** Deze lagen kunnen de aanval stoppen, los van de methode.
 

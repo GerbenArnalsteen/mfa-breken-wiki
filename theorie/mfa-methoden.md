@@ -126,6 +126,8 @@ De scores gelden voor de standaardconfiguratie zonder de verdedigingen uit hoofd
 
 De laatste test is van Pad C (26/11/2026), op dezelfde VM. Aanmelden vereist een lokaal Hello-gebaar op het toestel zelf, zonder QR-code, Bluetooth of tweede toestel. Omdat de sleutel de TPM niet verlaat, is ze niet te relayen naar een ander toestel.
 
+**Nog te testen.** De AiTM-proxy tegen het WHFB-account, de terugval op het wachtwoord, het PRT-cookie op een ander toestel, een eigen Hello-sleutel registreren en de PIN resetten: zie het testplan in [PB-20]({{ '/playbooks/pb-20-whfb-omzeilen/' | relative_url }}).
+
 **Verdediging.** Token Protection stopt de BrowserCore-aanval voor de beschermde resources. Wachtwoord-aanmelding uitschakelen voorkomt dat het wachtwoord als zwakkere zijdeur blijft bestaan. Lokale beheerdersrechten beperken neemt de uitgangspositie van de aanval weg.
 
 **Quantum.** WHFB steunt op asymmetrische cryptografie (RSA of ECC). Vandaag veilig, maar kwetsbaar voor Shor. Dit is het minpunt dat de opdracht noemt.

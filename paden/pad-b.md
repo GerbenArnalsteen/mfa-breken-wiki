@@ -50,6 +50,10 @@ flowchart LR
 | [PB-07 MFA bij toestelregistratie]({{ '/playbooks/pb-07-mfa-bij-registratie/' | relative_url }}) | Stopt de registratie, behalve met een eerder verkregen token |
 | [PB-19 Continuous Access Evaluation]({{ '/playbooks/pb-19-continuous-access-evaluation/' | relative_url }}) | Een CAE-token wordt 17 seconden na het intrekken van de sessies geweigerd; een gewoon token werkt na 14 minuten nog |
 
+## Nog te testen: WHFB omzeilen
+
+De vergelijking van PIN en wachtwoord is de onderzoeksvraag, geen aanval. Vijf aanvallen op WHFB of op het account eromheen staan nog gepland: de AiTM-proxy tegen het WHFB-account, de terugval op het wachtwoord, het PRT-cookie op een ander toestel, een eigen Hello-sleutel registreren en de PIN resetten. Het testplan staat in [PB-20]({{ '/playbooks/pb-20-whfb-omzeilen/' | relative_url }}).
+
 ## Onderzoeksvraag
 
 | Playbook | Resultaat |
