@@ -45,7 +45,7 @@ flowchart LR
 
 | Pad | Onderwerp | Status |
 |---|---|---|
-| [A]({{ '/paden/pad-a/' | relative_url }}) | AiTM tegen SMS, push, passkey en CBA | Getest; details nog aan te vullen |
+| [A]({{ '/paden/pad-a/' | relative_url }}) | AiTM tegen SMS, push, passkey en CBA | Getest en gedocumenteerd in PB-21 |
 | [B]({{ '/paden/pad-b/' | relative_url }}) | Tokendiefstal, WHFB, verdedigingen | Getest en gedocumenteerd |
 | [C]({{ '/paden/pad-c/' | relative_url }}) | Passkeys en proximity | Getest en gedocumenteerd |
 | [D]({{ '/paden/pad-d/' | relative_url }}) | ESC1 op CBA | Getest en gedocumenteerd; bewijs van de MFA-omzeiling in de cloud nog niet sluitend |
@@ -59,7 +59,7 @@ flowchart LR
 - **Token Protection werkt, maar alleen binnen zijn voorwaarden.** De Conditional Access-policy blokkeerde hergebruik van ongebonden tokens en de BrowserCore-aanval. Ze was te omzeilen door zich niet als Windows te melden, en ze liet de PRT van een door de aanvaller geregistreerd toestel door (sectie 8.2).
 - **MFA eisen bij toestelregistratie stopt de registratie-aanval,** behalve voor tokens die al vóór de policy waren uitgegeven (sectie 8.4).
 - **Een WHFB-PIN van 4 cijfers is in de geteste configuratie beter beschermd dan een wachtwoord van 12 tekens.** De TPM vergrendelde na 31 foute pogingen en liet daarna één poging per 10 minuten toe; de PIN is alleen bruikbaar op het toestel zelf. Het wachtwoord werd na 10 foute pogingen in de cloud vergrendeld en is vanop afstand aan te vallen. Wel bleef het wachtwoord werken terwijl de PIN vergrendeld was (hoofdstuk 7).
-- **Een AiTM-proxy omzeilt SMS en push, maar geen passkey en geen CBA.** Met Evilginx maakten we na een geldige aanmelding met SMS en met push de sessiecookie buit en meldden we ermee aan zonder wachtwoord of MFA. Tegen een passkey faalde de aanval op de WebAuthn-stap, tegen CBA op `certauth` (Pad A).
+- **Een AiTM-proxy omzeilt SMS en push, maar geen passkey en geen CBA.** Met Evilginx maakten we na een geldige aanmelding met SMS en met push de sessiecookie buit en meldden we ermee aan zonder wachtwoord of MFA. Tegen een passkey faalde de aanval op de WebAuthn-stap, tegen CBA op `certauth`. Met een policy die phishing-resistente MFA afdwingt, was ook een account met SMS en push niet meer te kapen (Pad A).
 - **Passkeys zijn niet gephisht, maar de terugval wel.** De YubiKey, de passkey in Authenticator en WHFB weigerden alle drie een ander domein; een aanmelding via de AiTM-proxy liep vast. Accounts met alleen SMS of push waren via dezelfde proxy wel te kapen. De nabijheidscheck over Bluetooth wordt afgedwongen, maar werkte nog op 15 meter achter twee muren (sectie 6.9 en 6.10).
 - **OIDC is zo sterk als de applicatie die het token controleert.** Een eigen relying party die handtekening, `aud`, `iss`, `exp` en `nonce` controleert, weigerde elk vervormd ID-token. Dezelfde applicatie zonder die controles aanvaardde alles, ook een token zonder handtekening (sectie 4.4).
 - **Een vervalst certificaat telde als MFA.** Via een kwetsbare certificaattemplate (ESC1) in AD CS werd een certificaat op naam van een andere gebruiker uitgegeven, waarmee zowel on-prem als in Entra ID werd aangemeld (sectie 4.1).

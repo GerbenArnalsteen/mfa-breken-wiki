@@ -187,6 +187,8 @@ De scores hierboven beoordelen de methode zelf. Een account is in de praktijk ma
 | Passkey, met alleen push als terugval | Passkey (7,5 of 8) | Push | **3,5** |
 | Passkey, zwakkere methoden geblokkeerd door een authentication strength "phishing-resistant MFA" | Passkey (7,5 of 8) | Passkey | **7,5 of 8** |
 
+De derde rij is getest: met die policy bood Microsoft SMS en push niet meer aan en bleef de AiTM-aanval zonder bruikbare sessie ([PB-21]({{ '/playbooks/pb-21-aitm-evilginx/' | relative_url }})).
+
 Dit is getest: via de Evilginx-proxy liep de aanmelding op het passkey-account vast, terwijl accounts met SMS of push hun sessiecookie verloren ([PB-16]({{ '/playbooks/pb-16-authenticator-passkey/' | relative_url }}), test D3). Op het testaccount van Pad C gold geen enkele Conditional Access-policy, dus een terugval was daar mogelijk. Tijdens de tests zette een policywijziging van een andere beheerder een passkey zelfs ongemerkt buiten gebruik, waarna het account terugviel op SMS en push.
 
 De vuistregel geldt ook buiten passkeys: WHFB naast een werkend wachtwoord, en CBA waarvan de PKI een kwetsbare template heeft.
@@ -221,7 +223,7 @@ Pad A heeft de AiTM-aanval met Evilginx tegen vier methoden uitgevoerd. De uitko
 | Verdedigingslaag | Wat ze doet tegen AiTM | Status |
 |---|---|---|
 | Reputatiecontrole van de browser (SmartScreen) | Blokkeert het phishingdomein vóór de aanmelding. Edge toonde "Web Page Blocked" na herhaald gebruik van het domein | Getest (waargenomen) |
-| Phishing-resistente MFA afdwingen en zwakke methoden verwijderen | Neemt de terugval op SMS of push weg, de enige weg waarlangs AiTM naast een passkey nog slaagt | Analyse; de aanval is niet herhaald met zo'n policy |
+| Phishing-resistente MFA afdwingen en zwakke methoden verwijderen | Neemt de terugval op SMS of push weg, de enige weg waarlangs AiTM naast een passkey nog slaagt. Met een authentication strength "phishing-resistant MFA" op een account met SMS en push bood Microsoft de zwakke methoden niet meer aan en leverde de proxy geen bruikbare sessie op | Getest ([PB-21]({{ '/playbooks/pb-21-aitm-evilginx/' | relative_url }})) |
 | Conditional Access (sign-in frequency, trusted locations, device compliance) | Kan het hergebruik van de gestolen cookie alsnog blokkeren | Analyse |
 | Token Protection (token binding) | Zou een gestolen token elders onbruikbaar maken. In onze tests van Pad B dekte Token Protection geen browsersessies (sectie 8.6), dus tegen een gestolen sessiecookie is dit niet aangetoond | Analyse |
 

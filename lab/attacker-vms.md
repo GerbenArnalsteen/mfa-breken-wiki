@@ -15,7 +15,7 @@ parent: "Lab"
 | TokenTacticsV2 | ZIP van GitHub, daarna `Get-ChildItem -Recurse \| Unblock-File` | Dubbele mapnesteling in de ZIP; Mark of the Web blokkeert het laden |
 
 {: .todo }
-> De opbouw van de DC met AD CS en de kwetsbare template (Pad D). Voor Evilginx (Pad A) staan de opstelling en de valkuilen op de pagina's [Pad A]({{ '/paden/pad-a/' | relative_url }}) en [Valkuilen]({{ '/lab/valkuilen/' | relative_url }}); de installatiestappen en de gebruikte phishlet ontbreken nog.
+> De opbouw van de DC met AD CS en de kwetsbare template (Pad D). Voor Evilginx (Pad A) staan de opstelling en de valkuilen op de pagina's [Pad A]({{ '/paden/pad-a/' | relative_url }}) en [Valkuilen]({{ '/lab/valkuilen/' | relative_url }}); de uitvoering met de phishlet `o365` staat in [PB-21]({{ '/playbooks/pb-21-aitm-evilginx/' | relative_url }}); de installatiestappen van Evilginx zelf ontbreken nog.
 
 ## Installatiecommando's
 

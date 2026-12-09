@@ -13,7 +13,7 @@ parent: "Resultaten"
 3. **Binding werkt, maar beschermt precies wat ze bindt.** De TPM beschermt de sleutel, niet het gebruik ervan. Token Protection controleert de binding, niet de betrouwbaarheid van het toestel.
 4. **Verdedigingen hebben voorwaarden, en aanvallers zoeken de rand op.** Een policy die alleen voor Windows geldt, is te ontwijken door geen Windows te zijn.
 5. **De keten van vertrouwen reikt verder dan de identiteitsprovider.** Een fout in de PKI gaf een geldig MFA-bewijs voor een willekeurige gebruiker.
-6. **Passkeys hielden stand; de zwakke plek is wat ernaast blijft bestaan.** Geen van de drie geteste passkeys tekende voor een verkeerd domein, en de aanmelding via een AiTM-proxy liep vast. Accounts die daarnaast SMS of push toelieten, waren via dezelfde proxy wel te kapen.
+6. **Passkeys hielden stand; de zwakke plek is wat ernaast blijft bestaan.** Geen van de drie geteste passkeys tekende voor een verkeerd domein, en de aanmelding via een AiTM-proxy liep vast. Accounts die daarnaast SMS of push toelieten, waren via dezelfde proxy wel te kapen. Met een policy die phishing-resistente MFA afdwingt, viel die terugval weg en bleef de aanval zonder resultaat.
 
 ## 11.2 Aanbevelingen
 

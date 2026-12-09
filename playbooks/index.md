@@ -30,7 +30,5 @@ Eén pagina per aanval of test, stap voor stap uitvoerbaar. Elk playbook heeft d
 | PB-18 | [OIDC: validatie van het ID-token]({{ '/playbooks/pb-18-oidc-idtokenvalidatie/' | relative_url }}) | C (OIDC) | Aanval | Sterke relying party weigert alles; zwakke aanvaardt alles |
 | PB-19 | [Continuous Access Evaluation]({{ '/playbooks/pb-19-continuous-access-evaluation/' | relative_url }}) | B | Verdediging | CAE-token geweigerd na 17 seconden; gewone tokens werken na 14 minuten nog |
 | PB-20 | [WHFB omzeilen: testplan]({{ '/playbooks/pb-20-whfb-omzeilen/' | relative_url }}) | B (met proxy van Pad A) | Aanval | Aan te vullen: vijf tests gepland, nog niet uitgevoerd |
+| PB-21 | [AiTM: sessiecookie stelen met Evilginx]({{ '/playbooks/pb-21-aitm-evilginx/' | relative_url }}) | A | Aanval | Geslaagd tegen SMS en push; mislukt tegen passkey, CBA en met afgedwongen phishing-resistente MFA |
 | — | [Sjabloon voor een nieuw playbook]({{ '/playbooks/sjabloon/' | relative_url }}) | | | |
-
-{: .todo }
-> Voor Pad A is er nog geen playbook. De aanvalsketen en de resultaten staan op de pagina [Pad A]({{ '/paden/pad-a/' | relative_url }}); de exacte commando's met uitvoer ontbreken nog.

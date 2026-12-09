@@ -42,7 +42,7 @@ Passkeys binden de privésleutel aan het echte domein. Een proxy met een nagemaa
 | WHFB als passkey: proximity en domain binding | Klaar (26/11), op de VM van Pad B |
 | Quantumbestendigheid | Klaar (26/11), zie [Quantumbestendigheid]({{ '/theorie/quantum/' | relative_url }}) |
 | Score per methode | Klaar; verwerkt in de gezamenlijke scorekaart (02/12) |
-| Proximity-mechanismen uitschrijven (USB, BLE, NFC) | Aan te vullen |
+| Proximity-mechanismen uitgeschreven (USB, BLE, NFC) | Klaar (09/12) |
 | Evilginx-demo met Pad A: video's en cookie-replay koppelen | Aan te vullen |
 | Video's van Pad C gekoppeld op de pagina Demo's | Klaar (02/12) |
 | Verdediging per aanval | Klaar (02/12) |
@@ -86,6 +86,19 @@ Een passkey-aanmelding heeft drie schakels: authenticator (YubiKey) ↔ client (
 
 De relaying-analyse voor Bluetooth staat in [PB-16]({{ '/playbooks/pb-16-authenticator-passkey/' | relative_url }}#relaying-via-ble).
 
+## Proximity per transport: USB, BLE en NFC
+
+De drie transporten dwingen nabijheid elk op een eigen manier af. Dat verschil bepaalt hoeveel ruimte er is voor een relay. De echte verdediging tegen phishing is in alle gevallen de domain binding; het transport bepaalt alleen of, en van hoe ver, een aanvaller de operatie kan laten plaatsvinden.
+
+| Transport | Hoe nabijheid wordt afgedwongen | Bereik | Relay-risico | In dit project |
+|---|---|---|---|---|
+| USB (YubiKey) | Een aanraking van de capacitieve knop (User Presence): iemand moet bij het toestel staan | Aan de poort; binair (aangeraakt of niet), geen afstandsmeting | USB-over-IP kan, maar vereist een gecompromitteerd toestel en een aanraking en PIN van het slachtoffer. Geen onbemande relay | Getest ([PB-15]({{ '/playbooks/pb-15-yubikey-passkey/' | relative_url }})); relaying geanalyseerd |
+| BLE, hybrid-flow (passkey in Authenticator) | Een QR-code voor de sleuteluitwisseling, en een versleutelde BLE-advertentie die de telefoon moet opvangen om de tunnel op te zetten | BLE-bereik: tientallen meters, door muren heen; geen afstandsdrempel | Het grootste oppervlak. Een doorgestuurde QR-code volstaat niet, maar een aanvaller binnen BLE-bereik, of met een BLE-relay bij het slachtoffer, voldoet | Getest ([PB-16]({{ '/playbooks/pb-16-authenticator-passkey/' | relative_url }}), tests A, B, C1 en C2) |
+| NFC (YubiKey 5 NFC tegen een lezer) | Aanwezigheid in het NFC-veld, dat maar enkele centimeters reikt | Enkele centimeters | Het kleinste venster. Een relay met een Proxmark of Chameleon is theoretisch mogelijk, maar de aanvaller moet tot op enkele centimeters van het slachtoffer komen. Domain binding blijft gelden | Analyse; niet getest. De opdrachtgever bevestigde op 26/11 dat BLE- en NFC-hardware niet nodig is |
+| Platform (WHFB) | Geen transport: de sleutel zit in de TPM van het toestel en verlaat die niet; ontgrendelen met een lokaal Hello-gebaar | Alleen op dit toestel | Het sterkst: de sleutel is niet verplaatsbaar, dus relayen op afstand kan per constructie niet | Getest ([PB-17]({{ '/playbooks/pb-17-whfb-passkey/' | relative_url }})) |
+
+**Samengevat.** USB-nabijheid is een knopdruk zonder begrip van afstand. BLE vervangt afstand door bereik en heeft daardoor het grootste relay-oppervlak. NFC heeft het kleinste venster, maar vraagt nabijheid tot op centimeters. Het platform kent geen transport en is niet te relayen. De sterkte van de proximity loopt dus op van BLE (ruim) over USB (aanraking) naar platform met TPM (lokaal, niet verplaatsbaar).
+
 ## De drie methoden vergeleken
 
 | Criterium | YubiKey 5 NFC (USB/NFC) | Authenticator-passkey (hybrid/BLE) | WHFB (platform/TPM) |
@@ -113,7 +126,11 @@ Per aanval de tegenmaatregel en of die de aanval blokkeert. "Gedeeltelijk" betek
 | Policywijziging door een andere beheerder | Scoping per groep, change control, audit- en monitoringlogs | Organisatorisch, geen technische maatregel | Het probleem is vastgesteld (B-TEN-01); de maatregel is analyse |
 | Quantum (ES256, ECDSA P-256) | Migratie naar post-quantum handtekeningen (ML-DSA) zodra beschikbaar | Toekomstig: nog niet beschikbaar in hardware | Analyse |
 
-**Token binding testen.** De opdracht vraagt token binding niet alleen te beschrijven maar ook te testen. Dat hoort bij het tokenwerk van Pad B, dat Token Protection getest heeft: deels te omzeilen ([PB-05]({{ '/playbooks/pb-05-token-protection/' | relative_url }})), en gesloten met een policy die onbekende platformen blokkeert ([PB-06]({{ '/playbooks/pb-06-platform-policy/' | relative_url }})). Token binding koppelt een token aan de sleutel van één toestel, zodat een gestolen token op een andere machine niet bruikbaar is. Voor Pad C is dat de verdediging tegen het risico dat overblijft na een geldige aanmelding met een passkey. Eén voorbehoud uit de tests van Pad B: Token Protection dekte geen browsersessies, dus tegen een gestolen sessiecookie is het niet aangetoond.
+**Token binding: het gat na de aanmelding.** Een passkey geeft een sterke aanmelding, maar het resultaat is een gewone sessiecookie, een PRT of een refresh-token. Wordt dat token daarna buitgemaakt, via malware op het toestel of via tokendiefstal, dan is het op een andere machine te gebruiken zonder dat de passkey nog nodig is. De sterkte van de passkey valt daarmee na de aanmelding weg.
+
+Token binding koppelt het uitgegeven token cryptografisch aan de sleutel van één toestel. Een gestolen token mist op een ander toestel die sleutel en is daar onbruikbaar. In Entra heet dat Token Protection. De passkey beveiligt zo de aanmelding en token binding wat je daarna in handen hebt; samen sluiten ze de aanmelding én het hergebruik. Beperking: Token Protection geldt vandaag alleen voor bepaalde clients op beheerde Windows-toestellen, en dekte in onze tests geen browsersessies.
+
+De opdracht vraagt token binding ook te testen. Dat is gebeurd in het tokenwerk van Pad B: Token Protection bleek deels te omzeilen, omdat de PRT van een door de aanvaller geregistreerd toestel er nog door kwam ([PB-05]({{ '/playbooks/pb-05-token-protection/' | relative_url }})), en een policy die onbekende platformen blokkeert, sloot de omzeiling voor ongebonden tokens ([PB-06]({{ '/playbooks/pb-06-platform-policy/' | relative_url }})). Voor Pad C is dit de verdediging tegen het risico dat overblijft na een geldige aanmelding met een passkey.
 
 **De sterkste losse verdediging voor alle drie de passkeys is een authentication strength "phishing-resistant MFA".** Die neemt de downgrade weg, zodat een account scoort als de passkey zelf en niet als zijn zwakste terugval (sectie 10.4 van de scorekaart). Bescherming van de sessie en de migratie naar post-quantum dekken de twee risico's die dan overblijven: tokendiefstal na de aanmelding, en quantum.
 
@@ -191,7 +208,6 @@ Naast de passkeys heeft Pad C de protocoltest voor OIDC uitgevoerd: een eigen re
 
 ## Nog te doen
 
-- De mechanismen voor proximity uitschrijven en vergelijken: USB, BLE en NFC.
 - De video's en de cookie-replay van de Evilginx-test (D3) koppelen, samen met Pad A.
 - Optioneel: de RDP-demo. Een test met een BLE-relay is niet nodig: de opdrachtgever bevestigde op 26/11/2026 dat de analyse volstaat.
 

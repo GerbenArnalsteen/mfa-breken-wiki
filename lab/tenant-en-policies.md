@@ -47,10 +47,14 @@ De tenant dwong voor iedereen certificaat-eerst af (CBA). Via de proxy breekt di
 | Instelling | Waarde | Reden |
 |---|---|---|
 | CBA-eis | Tenant-breed: certificaat-eerst voor alle gebruikers | Bestond al; niet door ons ingesteld |
-| Uitsluiting van de CBA-eis | Een security-groep met de testaccounts (`12-leerling-01`, `12-leerling-02`, `12-leerling-03`) | Zonder uitsluiting loopt elke aanmelding via `certauth` en komt de proxy niet tot bij SMS of push |
-| Conditional Access-policy voor de testgroep | Gebruikers: de testgroep. Grant: Require multifactor authentication. Session: Sign-in frequency = Every time | Vangt de MFA-eis op die door de uitsluiting kan wegvallen, en dwingt bij elke aanmelding een verse MFA-stap af |
+| Uitsluiting van de CBA-eis | De security-groep `12-MFA4-PadA` met de testaccounts (`12-leerling-01`, `12-leerling-02`, `12-leerling-03`) | Zonder uitsluiting loopt elke aanmelding via `certauth` en komt de proxy niet tot bij SMS of push |
+| Conditional Access-policy voor de testgroep | Gebruikers: `12-MFA4-PadA`. Grant: Require multifactor authentication. Session: Sign-in frequency = Every time | Vangt de MFA-eis op die door de uitsluiting kan wegvallen, en dwingt bij elke aanmelding een verse MFA-stap af |
+| Conditional Access-policy voor de test met phishing-resistente MFA | Op `12-leerling-02`, dat ook SMS en push had. Grant: Require authentication strength "Phishing-resistant MFA" | Toont dat de terugval op een zwakke methode dan wegvalt ([PB-21]({{ '/playbooks/pb-21-aitm-evilginx/' | relative_url }})) |
 
 **Een uitsluiting van de CBA-policy kan onbedoeld de hele MFA-eis wegnemen.** Daarom staat er een aparte policy die gewone MFA vereist. De instelling Sign-in frequency = Every time lost ook het probleem op dat er geen nieuwe pushmelding kwam omdat de MFA "previously satisfied" was (valkuil 28).
 
+
+De victim van Pad A is een aparte Windows 11-VM: niet Entra-joined en zonder aangemeld account, zodat een PRT of SSO de test niet beïnvloedt. De CA van Evilginx (`/root/.evilginx/crt/ca.crt`) staat in de Trusted Root van die VM.
+
 {: .todo }
-> Door de eigenaar van Pad A: de namen van de security-groep en van de Conditional Access-policy, en op welke target resources de policy gericht is.
+> Door de eigenaar van Pad A: de namen van de twee Conditional Access-policies, en hun target resources.

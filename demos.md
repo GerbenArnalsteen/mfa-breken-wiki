@@ -11,14 +11,14 @@ De grote video's (Pad C) staan op Google Drive: per video staat hier wat je ziet
 
 | Pad | Video's | Status |
 |---|---|---|
-| A — AiTM via de browser | 5 video's: SMS, push, passkey, CBA en een valkuil | Beschikbaar |
+| A — AiTM via de browser | 6 video's: SMS, push, passkey, CBA, afgedwongen phishing-resistente MFA en een valkuil | Beschikbaar |
 | B — Tokendiefstal en WHFB | 2 video's: de aanvallen zonder en met Token Protection | Beschikbaar |
 | C — Passkeys | 10 video's | Beschikbaar |
 | D — PKI en CBA | — | Alleen screenshots; schermopnames nog te maken |
 
 ## Pad A — AiTM via de browser
 
-Uitwerking: [Pad A]({{ '/paden/pad-a/' | relative_url }}). De screenshots bij deze tests staan op die pagina als figuren A.1 tot A.5. Deze video's zijn klein genoeg om in de wiki zelf te staan en spelen hier rechtstreeks af.
+Uitwerking: [Pad A]({{ '/paden/pad-a/' | relative_url }}) en [PB-21]({{ '/playbooks/pb-21-aitm-evilginx/' | relative_url }}). De screenshots bij deze tests staan op die pagina als figuren A.1 tot A.5. Deze video's zijn klein genoeg om in de wiki zelf te staan en spelen hier rechtstreeks af.
 
 ### SMS
 
@@ -43,6 +43,14 @@ Aanmelden met een passkey via de proxy: de poging faalt op de WebAuthn-stap. Res
 Aanmelden met certificaat-eerst via de proxy: de flow breekt op `certauth`. Resultaat: **Aanval mislukt**.
 
 <video controls preload="metadata" style="width:100%;max-width:760px" src="{{ '/assets/video/pada-cba.mp4' | relative_url }}"></video>
+
+### Phishing-resistente MFA afgedwongen
+
+Dezelfde aanval tegen een account met SMS en push, nu met een Conditional Access-policy die phishing-resistente MFA afdwingt: de zwakke methoden worden niet aangeboden en de proxy krijgt geen bruikbare sessie. Resultaat: **Aanval geblokkeerd**.
+
+In de video: de lure wordt aangemaakt, `12-leerling-02` meldt aan via de proxy, en Microsoft toont "Bevestig uw identiteit" met alleen "Gezicht, vingerafdruk, pincode of beveiligingssleutel". De console van Evilginx meldt onderschepte tokens, maar na het importeren van de cookies in een schone browser staat daar nog altijd het aanmeldscherm.
+
+<video controls preload="metadata" style="width:100%;max-width:760px" src="{{ '/assets/video/pada-phishing-resistant.mp4' | relative_url }}"></video>
 
 ### Valkuil: onthouden MFA
 
