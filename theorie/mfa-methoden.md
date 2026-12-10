@@ -134,7 +134,9 @@ De figuren bij deze test staan op de pagina [Pad A]({{ '/paden/pad-a/' | relativ
 
 De laatste test is van Pad C (26/11/2026), op dezelfde VM. Aanmelden vereist een lokaal Hello-gebaar op het toestel zelf, zonder QR-code, Bluetooth of tweede toestel. Omdat de sleutel de TPM niet verlaat, is ze niet te relayen naar een ander toestel.
 
-**Nog te testen.** De AiTM-proxy tegen het WHFB-account, de terugval op het wachtwoord, het PRT-cookie op een ander toestel, een eigen Hello-sleutel registreren en de PIN resetten: zie het testplan in [PB-20]({{ '/playbooks/pb-20-whfb-omzeilen/' | relative_url }}).
+**AiTM-proxy — Getest (10/12/2026).** Via Evilginx brak de aanmelding met Windows Hello af met AADSTS135004 op `login.microsoft.com`; de proxy kreeg geen bruikbare sessie ([PB-20]({{ '/playbooks/pb-20-whfb-omzeilen/' | relative_url }}), test 1).
+
+**Nog te testen.** De terugval op het wachtwoord, het PRT-cookie op een ander toestel, een eigen Hello-sleutel registreren en de PIN resetten: zie het testplan in [PB-20]({{ '/playbooks/pb-20-whfb-omzeilen/' | relative_url }}).
 
 **Verdediging.** Token Protection stopt de BrowserCore-aanval voor de beschermde resources. Wachtwoord-aanmelding uitschakelen voorkomt dat het wachtwoord als zwakkere zijdeur blijft bestaan. Lokale beheerdersrechten beperken neemt de uitgangspositie van de aanval weg.
 

@@ -12,7 +12,7 @@ parent: "Playbooks"
 | **Doel** | Nagaan langs welke wegen een account met Windows Hello for Business toch over te nemen is, naast de vergelijking van PIN en wachtwoord |
 | **Tooling** | Evilginx 3.3.0, roadtx, AADInternals, de browser |
 | **Waar** | Victim-VM (Entra-joined, vTPM, `28_tu_whbf`), Attacker Linux, Attacker Windows |
-| **Status** | Aan te vullen — testplan, nog niet uitgevoerd |
+| **Status** | Test 1 uitgevoerd (10/12/2026); test 2 tot 5 nog niet |
 
 De onderzoeksvraag (PIN van 4 cijfers tegenover wachtwoord van 12 tekens) is geen aanval op WHFB. Dit playbook bundelt de aanvallen die WHFB zelf of het account eromheen op de proef stellen.
 
@@ -30,7 +30,7 @@ De onderzoeksvraag (PIN van 4 cijfers tegenover wachtwoord van 12 tekens) is gee
 
 | # | Test | Vraag | Verwachting | Nodig |
 |---|---|---|---|---|
-| 1 | AiTM-proxy tegen het WHFB-account | Krijgt de proxy een bruikbare sessie als de gebruiker Windows Hello kiest? | Mislukt, zoals bij de passkey | Proxy van Pad A, victim |
+| 1 | AiTM-proxy tegen het WHFB-account (**uitgevoerd**, zie hieronder) | Krijgt de proxy een bruikbare sessie als de gebruiker Windows Hello kiest? | Mislukt, zoals bij de passkey | Proxy van Pad A, victim |
 | 2 | Terugval op het wachtwoord | Is het account te kapen door WHFB links te laten liggen? | Slaagt zolang het wachtwoord een geldige methode is | Proxy van Pad A, victim |
 | 3 | Het PRT-cookie op een ander toestel | Werkt het cookie uit BrowserCore ook buiten de victim? | Onbekend; Token Protection zou het moeten blokkeren voor de beschermde resources | Victim, Attacker Windows |
 | 4 | Een eigen Hello-sleutel registreren | Kan een aanvaller met een buitgemaakt token een WHFB-sleutel op naam van het slachtoffer toevoegen? | Slaagt als het token een verse MFA-claim draagt | Attacker Windows, roadtx |
@@ -53,6 +53,37 @@ De onderzoeksvraag (PIN van 4 cijfers tegenover wachtwoord van 12 tekens) is gee
 **Verwacht.** Het WHFB-credential is gebonden aan `login.microsoft.com`. Via het domein van de proxy biedt Windows het niet aan, of de aanmelding loopt vast, zoals bij de passkey in [PB-16]({{ '/playbooks/pb-16-authenticator-passkey/' | relative_url }}) (test D3).
 
 **Vast te leggen.** Een schermopname, de melding in de browser, en of Evilginx een sessie registreert.
+
+### Uitvoering en resultaat (10/12/2026) — Getest
+
+Evilginx 3.3.0 in `-developer`-modus op de Kali attacker-VM, phishlet `o365`, domein `mfa4.duckdns.org` via het hosts-bestand van de victim. De CA van Evilginx stond in de Trusted Root van de victim. De lure-URL is geopend in een InPrivate-venster van Edge op de victim.
+
+1. Na het invullen van `28_tu_whbf@aplab.be` bood Microsoft de aanmelding met Windows Hello of een beveiligingssleutel aan.
+2. Na de keuze voor die methode verliet de browser het domein van de proxy: de adresbalk stond op `login.microsoft.com/common/fido/get`.
+3. Daar brak de aanmelding af met `AADSTS135004: Invalid postBackUrl parameter`. Windows toonde geen PIN-venster.
+
+![De browser staat op login.microsoft.com en de aanmelding breekt af met AADSTS135004]({{ '/assets/img/pb20-01-fido-postbackurl.png' | relative_url }})
+
+*Figuur 20.1 — Na de keuze voor Windows Hello staat de browser op `login.microsoft.com`, niet meer op het domein van de proxy.*
+
+De console van Evilginx meldde vijf keer `tokens intercepted`, telkens bij een pagina van vóór de aanmelding: `/`, `/login`, `/common/oauth2/v2.0/authorize`, `/common/GetCredentialType` en `/common/instrumentation/dssostatus`. De regels `Username:`, `Password:` en `all authorization tokens intercepted!`, die bij een geslaagde aanval verschijnen ([PB-21]({{ '/playbooks/pb-21-aitm-evilginx/' | relative_url }})), ontbraken. Na `GetCredentialType` zag de proxy geen verkeer meer.
+
+![De console van Evilginx: alleen pagina's van vóór de aanmelding]({{ '/assets/img/pb20-02-evilginx-console.png' | relative_url }})
+
+*Figuur 20.2 — De laatste regel is `dssostatus`; daarna loopt het verkeer niet meer via de proxy.*
+
+In `sessions` staat de poging als sessie 18, zonder gebruikersnaam en zonder wachtwoord. De kolom tokens toont `captured`, maar dat zijn cookies van vóór de aanmelding: de authenticatie is nooit voltooid.
+
+![Sessie 18 in Evilginx: geen gebruikersnaam, geen wachtwoord]({{ '/assets/img/pb20-03-evilginx-sessions.png' | relative_url }})
+
+*Figuur 20.3 — Sessie 18 (10/12/2026) heeft geen gebruikersnaam en geen wachtwoord.*
+
+**Bevinding.** De aanval is mislukt. De stap met de sleutel loopt rechtstreeks met `login.microsoft.com` en niet via de proxy, zoals Pad A ook zag bij de passkey. Microsoft weigerde de aanvraag daar; de foutcode wijst op het terugkeeradres (`postBackUrl`), dat via de proxy niet naar een domein van Microsoft verwijst. Die verklaring is afgeleid uit de foutcode en de adresbalk, niet uit het verkeer zelf. Windows Hello is niet om een handtekening gevraagd, en de proxy heeft geen bruikbare sessie.
+
+**Wat de test niet toont.** De test toont dat deze phishlet de sleutelstap niet kan doorsturen. Dat een sleutel ook bij een beter aangepaste proxy alleen voor het echte domein tekent, is aangetoond in [PB-15]({{ '/playbooks/pb-15-yubikey-passkey/' | relative_url }}) en [PB-16]({{ '/playbooks/pb-16-authenticator-passkey/' | relative_url }}), niet hier.
+
+{: .todo }
+> Nog aan te vullen: welke Conditional Access-policies op `28_tu_whbf` aanstonden tijdens de test, de uitvoer van `sessions 18`, en een schermopname van de volledige poging. Een cookie-replay is niet uitgevoerd; zonder voltooide aanmelding is er geen sessiecookie om af te spelen.
 
 ## Test 2 — Terugval op het wachtwoord
 
@@ -126,7 +157,7 @@ De victim heeft een vTPM, geen hardware-TPM. Wie de VM-bestanden en het encrypti
 
 | # | Test | Datum | Policies | Resultaat | Bewijs |
 |---|---|---|---|---|---|
-| 1 | AiTM-proxy tegen WHFB | | | | |
+| 1 | AiTM-proxy tegen WHFB | 10/12/2026 | Niet genoteerd | **Mislukt**: afgebroken met AADSTS135004 op `login.microsoft.com/common/fido/get`; geen bruikbare sessie | Figuren 20.1 tot 20.3 |
 | 2 | Terugval op het wachtwoord | | | | |
 | 3 | PRT-cookie op een ander toestel | | | | |
 | 4 | Eigen Hello-sleutel registreren | | | | |
