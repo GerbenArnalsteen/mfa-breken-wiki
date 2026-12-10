@@ -13,7 +13,7 @@ De wiki bevat de volledige uitwerking: elke stap, elk commando en elke screensho
 
 | Verslag | Inhoud | Pagina's |
 |---|---|---|
-| [Technisch eindrapport]({{ '/assets/verslagen/Eindrapport-MFA-breken.pdf' | relative_url }}) | Alle protocollen, tokens, MFA-methoden, verdedigingen, quantumanalyse, scorekaart en aanbevelingen | 45 |
+| [Technisch eindrapport]({{ '/assets/verslagen/Eindrapport-MFA-breken.pdf' | relative_url }}) | Alle protocollen, tokens, MFA-methoden, verdedigingen, quantumanalyse, scorekaart en aanbevelingen | 49 |
 
 ## Deelverslagen per protocol
 
@@ -33,8 +33,8 @@ De wiki bevat de volledige uitwerking: elke stap, elk commando en elke screensho
 | [MFA met hardware-OTP]({{ '/assets/verslagen/MFA-Hardware-OTP.pdf' | relative_url }}) | Betere opslag van de seed, even phishbaar | 3,5 | Analyse | 3 |
 | [MFA met Microsoft Authenticator (push)]({{ '/assets/verslagen/MFA-Authenticator-push.pdf' | relative_url }}) | Omzeild via de AiTM-proxy, ook met number matching | 3,5 | Getest | 4 |
 | [Passwordless MFA (phone sign-in)]({{ '/assets/verslagen/MFA-Passwordless.pdf' | relative_url }}) | Geen wachtwoord meer, wel door te sturen | 4,5 | Analyse | 3 |
-| [Passkey met Windows Hello for Business]({{ '/assets/verslagen/MFA-WHFB.pdf' | relative_url }}) | Sleutels niet te stelen, token wel te gebruiken; Token Protection blokkeert dat | 8 | Getest | 4 |
-| [Passkey met Microsoft Authenticator]({{ '/assets/verslagen/MFA-Passkey-Authenticator.pdf' | relative_url }}) | Niet gephisht; nabijheid betekent Bluetooth-bereik | 7,5 | Getest | 4 |
+| [Passkey met Windows Hello for Business]({{ '/assets/verslagen/MFA-WHFB.pdf' | relative_url }}) | Sleutels niet te stelen, token wel te gebruiken; Token Protection blokkeert dat; via een AiTM-proxy houdt Windows Hello stand, het wachtwoord ernaast niet | 8 | Getest | 6 |
+| [Passkey met Microsoft Authenticator]({{ '/assets/verslagen/MFA-Passkey-Authenticator.pdf' | relative_url }}) | Niet gephisht; nabijheid betekent Bluetooth-bereik | 7,5 | Getest | 5 |
 | [Passkey met hardware dongle]({{ '/assets/verslagen/MFA-Passkey-hardware-dongle.pdf' | relative_url }}) | Weigert een namaakdomein; aanraking vereist | 8 | Getest | 4 |
 
 De scores en hun opbouw staan op de [scorekaart]({{ '/resultaten/scorekaart/' | relative_url }}).
@@ -54,4 +54,4 @@ Elk deelverslag heeft dezelfde indeling:
 9. Verdere documentatie
 
 {: .note }
-> De verslagen zijn opgebouwd uit de inhoud van deze wiki op 7 december 2026. Wijzigt de wiki daarna, dan lopen de verslagen achter tot ze opnieuw gemaakt worden.
+> De verslagen zijn opgebouwd uit de inhoud van deze wiki op 10 december 2026. Wijzigt de wiki daarna, dan lopen de verslagen achter tot ze opnieuw gemaakt worden.

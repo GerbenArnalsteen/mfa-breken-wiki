@@ -52,7 +52,7 @@ flowchart LR
 
 ## Nog te testen: WHFB omzeilen
 
-De vergelijking van PIN en wachtwoord is de onderzoeksvraag, geen aanval. De AiTM-proxy tegen het WHFB-account is op 10/12/2026 getest en mislukte: de aanmelding brak af met AADSTS135004 en de proxy kreeg geen bruikbare sessie. Vier aanvallen op WHFB of op het account eromheen staan nog gepland: de terugval op het wachtwoord, het PRT-cookie op een ander toestel, een eigen Hello-sleutel registreren en de PIN resetten. Het testplan staat in [PB-20]({{ '/playbooks/pb-20-whfb-omzeilen/' | relative_url }}).
+De vergelijking van PIN en wachtwoord is de onderzoeksvraag, geen aanval. De AiTM-proxy tegen het WHFB-account is op 10/12/2026 getest. Met Windows Hello mislukte de aanval (AADSTS135004, geen sessie). Met het wachtwoord slaagde ze zolang er geen policy op het account stond; met phishing-resistente MFA afgedwongen werd het wachtwoord nog onderschept, maar het account niet overgenomen. Drie aanvallen op WHFB of op het account eromheen staan nog gepland: het PRT-cookie op een ander toestel, een eigen Hello-sleutel registreren en de PIN resetten. Het testplan staat in [PB-20]({{ '/playbooks/pb-20-whfb-omzeilen/' | relative_url }}).
 
 ## Onderzoeksvraag
 

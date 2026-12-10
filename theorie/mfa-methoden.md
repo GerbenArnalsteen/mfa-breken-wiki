@@ -134,15 +134,23 @@ De figuren bij deze test staan op de pagina [Pad A]({{ '/paden/pad-a/' | relativ
 
 De laatste test is van Pad C (26/11/2026), op dezelfde VM. Aanmelden vereist een lokaal Hello-gebaar op het toestel zelf, zonder QR-code, Bluetooth of tweede toestel. Omdat de sleutel de TPM niet verlaat, is ze niet te relayen naar een ander toestel.
 
-**AiTM-proxy — Getest (10/12/2026).** Via Evilginx brak de aanmelding met Windows Hello af met AADSTS135004 op `login.microsoft.com`; de proxy kreeg geen bruikbare sessie ([PB-20]({{ '/playbooks/pb-20-whfb-omzeilen/' | relative_url }}), test 1).
+**Aanval via een AiTM-proxy (Pad A en B) — Getest.** Op 10/12/2026 is het WHFB-account via Evilginx aangevallen, op de Entra-joined victim ([PB-20]({{ '/playbooks/pb-20-whfb-omzeilen/' | relative_url }}), test 1 en 2).
 
-**Nog te testen.** De terugval op het wachtwoord, het PRT-cookie op een ander toestel, een eigen Hello-sleutel registreren en de PIN resetten: zie het testplan in [PB-20]({{ '/playbooks/pb-20-whfb-omzeilen/' | relative_url }}).
+| Wat de gebruiker koos | Policy op het account | Wachtwoord buitgemaakt | Account overgenomen |
+|---|---|---|---|
+| Windows Hello | Geen | N.v.t. | **Nee**: afgebroken met AADSTS135004 op `login.microsoft.com` |
+| Wachtwoord | Geen | Ja | **Ja**: geen MFA gevraagd; de gestolen sessiecookie opende Microsoft 365 |
+| Wachtwoord | Phishing-resistente MFA afgedwongen | Ja | **Nee**: Entra eiste een certificaat; ook de eerder gestolen sessie werd geweigerd |
 
-**Verdediging.** Token Protection stopt de BrowserCore-aanval voor de beschermde resources. Wachtwoord-aanmelding uitschakelen voorkomt dat het wachtwoord als zwakkere zijdeur blijft bestaan. Lokale beheerdersrechten beperken neemt de uitgangspositie van de aanval weg.
+WHFB zelf hield stand, het account niet: zonder Conditional Access-policy volstond het wachtwoord, en dan is geen MFA omzeild maar een wachtwoord gephisht. De policy beschermt de sessie, niet het wachtwoord: dat werd ook met de policy aan onderschept.
+
+**Nog te testen.** Het PRT-cookie op een ander toestel, een eigen Hello-sleutel registreren en de PIN resetten: zie het testplan in [PB-20]({{ '/playbooks/pb-20-whfb-omzeilen/' | relative_url }}).
+
+**Verdediging.** Token Protection stopt de BrowserCore-aanval voor de beschermde resources. Een Conditional Access-policy met authentication strength "Phishing-resistant MFA" sluit de terugval op het wachtwoord: in onze test kreeg de aanvaller dan geen sessie meer. Wachtwoord-aanmelding uitschakelen neemt ook het wachtwoord zelf weg, dat anders nog altijd te phishen is. Lokale beheerdersrechten beperken neemt de uitgangspositie van de aanval weg.
 
 **Quantum.** WHFB steunt op asymmetrische cryptografie (RSA of ECC). Vandaag veilig, maar kwetsbaar voor Shor. Dit is het minpunt dat de opdracht noemt.
 
-**Score: 8/10.** Phishing-resistance 4: geen deelbaar geheim, de sleutel is aan het toestel gebonden. Binding 3: onze tests toonden dat geen enkele methode de sleutels uit de TPM kreeg. Tokenrisico 1: zonder Token Protection kon code in de gebruikerssessie een bruikbaar token laten uitgeven. Quantum 0. Met Token Protection en zonder wachtwoord-terugval zou het tokenrisico naar 2 stijgen.
+**Score: 8/10.** Phishing-resistance 4: geen deelbaar geheim, de sleutel is aan het toestel gebonden. Binding 3: onze tests toonden dat geen enkele methode de sleutels uit de TPM kreeg. Tokenrisico 1: zonder Token Protection kon code in de gebruikerssessie een bruikbaar token laten uitgeven. Quantum 0. Met Token Protection en zonder wachtwoord-terugval zou het tokenrisico naar 2 stijgen. De score geldt voor de methode: een account met WHFB naast een wachtwoord en zonder policy was in onze test zo zwak als dat wachtwoord.
 
 ## 6.9 Passkey met Microsoft Authenticator
 
