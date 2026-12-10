@@ -12,7 +12,7 @@ parent: "Playbooks"
 | **Doel** | Nagaan langs welke wegen een account met Windows Hello for Business toch over te nemen is, naast de vergelijking van PIN en wachtwoord |
 | **Tooling** | Evilginx 3.3.0, roadtx, AADInternals, de browser |
 | **Waar** | Victim-VM (Entra-joined, vTPM, `28_tu_whbf`), Attacker Linux, Attacker Windows |
-| **Status** | Test 1 uitgevoerd (10/12/2026); test 2 tot 5 nog niet |
+| **Status** | Test 1 en 2 uitgevoerd (10/12/2026); de tegenproef van test 2 en test 3 tot 5 nog niet |
 
 De onderzoeksvraag (PIN van 4 cijfers tegenover wachtwoord van 12 tekens) is geen aanval op WHFB. Dit playbook bundelt de aanvallen die WHFB zelf of het account eromheen op de proef stellen.
 
@@ -31,7 +31,7 @@ De onderzoeksvraag (PIN van 4 cijfers tegenover wachtwoord van 12 tekens) is gee
 | # | Test | Vraag | Verwachting | Nodig |
 |---|---|---|---|---|
 | 1 | AiTM-proxy tegen het WHFB-account (**uitgevoerd**, zie hieronder) | Krijgt de proxy een bruikbare sessie als de gebruiker Windows Hello kiest? | Mislukt, zoals bij de passkey | Proxy van Pad A, victim |
-| 2 | Terugval op het wachtwoord | Is het account te kapen door WHFB links te laten liggen? | Slaagt zolang het wachtwoord een geldige methode is | Proxy van Pad A, victim |
+| 2 | Terugval op het wachtwoord (**uitgevoerd** zonder policy, zie hieronder) | Is het account te kapen door WHFB links te laten liggen? | Slaagt zolang het wachtwoord een geldige methode is | Proxy van Pad A, victim |
 | 3 | Het PRT-cookie op een ander toestel | Werkt het cookie uit BrowserCore ook buiten de victim? | Onbekend; Token Protection zou het moeten blokkeren voor de beschermde resources | Victim, Attacker Windows |
 | 4 | Een eigen Hello-sleutel registreren | Kan een aanvaller met een buitgemaakt token een WHFB-sleutel op naam van het slachtoffer toevoegen? | Slaagt als het token een verse MFA-claim draagt | Attacker Windows, roadtx |
 | 5 | De PIN resetten | Wat vraagt Windows bij "Ik ben mijn pincode vergeten"? | De PIN is zo sterk als de methoden die de reset toelaat | Victim |
@@ -83,7 +83,7 @@ In `sessions` staat de poging als sessie 18, zonder gebruikersnaam en zonder wac
 **Wat de test niet toont.** De test toont dat deze phishlet de sleutelstap niet kan doorsturen. Dat een sleutel ook bij een beter aangepaste proxy alleen voor het echte domein tekent, is aangetoond in [PB-15]({{ '/playbooks/pb-15-yubikey-passkey/' | relative_url }}) en [PB-16]({{ '/playbooks/pb-16-authenticator-passkey/' | relative_url }}), niet hier.
 
 {: .todo }
-> Nog aan te vullen: welke Conditional Access-policies op `28_tu_whbf` aanstonden tijdens de test, de uitvoer van `sessions 18`, en een schermopname van de volledige poging. Een cookie-replay is niet uitgevoerd; zonder voltooide aanmelding is er geen sessiecookie om af te spelen.
+> Tijdens de test stond op `28_tu_whbf` geen Conditional Access-policy aan. Nog aan te vullen: de uitvoer van `sessions 18` en een schermopname van de volledige poging. Een cookie-replay is niet uitgevoerd; zonder voltooide aanmelding is er geen sessiecookie om af te spelen.
 
 ## Test 2 — Terugval op het wachtwoord
 
@@ -95,6 +95,37 @@ In `sessions` staat de poging als sessie 18, zonder gebruikersnaam en zonder wac
 **Verwacht.** Zonder de policy slaagt de aanval: WHFB is niet gebroken, maar omzeild via het wachtwoord. Met de policy weigert Entra de aanmelding met het wachtwoord.
 
 **Vast te leggen.** Welke methoden het aanmeldscherm aanbiedt, of de cookie-replay werkt, en het sign-in log van beide pogingen (tabblad Conditional Access).
+
+### Uitvoering en resultaat (10/12/2026) — Getest
+
+Dezelfde opstelling als test 1, met een nieuwe lure. Op `28_tu_whbf` stond geen enkele Conditional Access-policy aan.
+
+1. Op het aanmeldscherm via de proxy is niet Windows Hello gekozen, maar het wachtwoord.
+2. Microsoft aanvaardde het wachtwoord en vroeg geen tweede factor.
+3. De console van Evilginx toonde de gebruikersnaam en het wachtwoord, gevolgd door de pagina's `/kmsi` en `/landingv2`: de aanmelding is voltooid.
+
+![De console van Evilginx toont de gebruikersnaam en het wachtwoord; het wachtwoord is afgedekt]({{ '/assets/img/pb20-04-wachtwoord-onderschept.png' | relative_url }})
+
+*Figuur 20.4 — Gebruikersnaam en wachtwoord onderschept, daarna `/kmsi` en `/landingv2`. Het wachtwoord is afgedekt.*
+
+![Sessie 19 in Evilginx, met gebruikersnaam en tokens]({{ '/assets/img/pb20-05-sessie-19.png' | relative_url }})
+
+*Figuur 20.5 — Sessie 19 heeft, anders dan sessie 18 uit test 1, een gebruikersnaam en een wachtwoord.*
+
+**Cookie-replay.** De cookies uit `sessions 19` zijn in een incognitovenster van een andere browser geïmporteerd op `login.microsoftonline.com`, met de extensie StorageAce. `ESTSAUTH`, `ESTSAUTHPERSISTENT` en `ESTSAUTHLIGHT` werden gezet; vijf hulpcookies (`esctx`, `buid`, `fpc`, `stsservicecookie`, `x-ms-gateway-slice`) niet. Daarna opende de browser Microsoft 365 als `28_tu_whbf`, zonder gebruikersnaam, wachtwoord of PIN in te tikken.
+
+![StorageAce meldt welke cookies gezet zijn]({{ '/assets/img/pb20-06-cookies-geimporteerd.png' | relative_url }})
+
+*Figuur 20.6 — De sessiecookies zijn gezet; de vijf geweigerde cookies zijn niet nodig voor de replay.*
+
+![Aangemeld als 28_tu_whbf in een incognitovenster, na het importeren van de cookies]({{ '/assets/img/pb20-07-replay-geslaagd.webp' | relative_url }})
+
+*Figuur 20.7 — De adresbalk toont `AutoSignIn`; linksonder staat het werkaccount `28_tu_whbf`.*
+
+**Bevinding.** De aanval is geslaagd. WHFB is niet gebroken en is ook niet aangevallen: het wachtwoord was nog een geldige methode en volstond op zichzelf. Omdat Microsoft geen tweede factor vroeg, is dit geen omzeiling van MFA maar wachtwoordphishing tegen een account dat zonder MFA bereikbaar is; de proxy levert de aanvaller daarbij meteen een bruikbare sessie. Een account met WHFB is zonder policy dus zo sterk als zijn wachtwoord, wat aansluit bij de waarneming in [PB-09]({{ '/playbooks/pb-09-smart-lockout/' | relative_url }}) dat het wachtwoord bleef werken terwijl de PIN vergrendeld was.
+
+{: .todo }
+> Nog uit te voeren: stap 4, dezelfde aanval met een Conditional Access-policy op `28_tu_whbf` die phishing-resistente MFA afdwingt. Nog aan te vullen: het sign-in log van de aanmelding en van de replay, en een schermopname.
 
 ## Test 3 — Het PRT-cookie op een ander toestel
 
@@ -157,8 +188,8 @@ De victim heeft een vTPM, geen hardware-TPM. Wie de VM-bestanden en het encrypti
 
 | # | Test | Datum | Policies | Resultaat | Bewijs |
 |---|---|---|---|---|---|
-| 1 | AiTM-proxy tegen WHFB | 10/12/2026 | Niet genoteerd | **Mislukt**: afgebroken met AADSTS135004 op `login.microsoft.com/common/fido/get`; geen bruikbare sessie | Figuren 20.1 tot 20.3 |
-| 2 | Terugval op het wachtwoord | | | | |
+| 1 | AiTM-proxy tegen WHFB | 10/12/2026 | Geen | **Mislukt**: afgebroken met AADSTS135004 op `login.microsoft.com/common/fido/get`; geen bruikbare sessie | Figuren 20.1 tot 20.3 |
+| 2 | Terugval op het wachtwoord | 10/12/2026 | Geen | **Geslaagd** zonder policy: wachtwoord volstond, geen MFA gevraagd; cookie-replay opende Microsoft 365. Met policy: nog niet getest | Figuren 20.4 tot 20.7 |
 | 3 | PRT-cookie op een ander toestel | | | | |
 | 4 | Eigen Hello-sleutel registreren | | | | |
 | 5 | PIN resetten | | | | |
