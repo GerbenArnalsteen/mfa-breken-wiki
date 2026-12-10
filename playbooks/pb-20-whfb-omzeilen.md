@@ -12,7 +12,7 @@ parent: "Playbooks"
 | **Doel** | Nagaan langs welke wegen een account met Windows Hello for Business toch over te nemen is, naast de vergelijking van PIN en wachtwoord |
 | **Tooling** | Evilginx 3.3.0, roadtx, AADInternals, de browser |
 | **Waar** | Victim-VM (Entra-joined, vTPM, `28_tu_whbf`), Attacker Linux, Attacker Windows |
-| **Status** | Test 1 en 2 uitgevoerd (10/12/2026); bij test 2 is de gestolen sessie met de policy geblokkeerd, een nieuwe aanval met de policy aan en test 3 tot 5 nog niet |
+| **Status** | Test 1 en 2 uitgevoerd (10/12/2026); test 3 tot 5 nog niet |
 
 De onderzoeksvraag (PIN van 4 cijfers tegenover wachtwoord van 12 tekens) is geen aanval op WHFB. Dit playbook bundelt de aanvallen die WHFB zelf of het account eromheen op de proef stellen.
 
@@ -149,8 +149,41 @@ Na de geslaagde replay is de policy `28-CA-PhishResistant` aangemaakt: alleen op
 
 **Bevinding.** De policy houdt ook een sessie tegen die al gestolen was. De sessiecookie steunde op een aanmelding met alleen een wachtwoord en voldoet dus niet aan de vereiste authentication strength; Entra vraagt dan een phishing-resistente methode. In de browser van de aanvaller is geen Windows Hello of passkey van het slachtoffer beschikbaar, en het certificaat heeft de aanvaller niet. Dat Microsoft hier alleen het certificaat aanbood, verklaren we uit de CBA-configuratie van de tenant; dat is niet apart nagegaan.
 
+### Tegenproef: een nieuwe aanval met de policy aan (10/12/2026) — Getest
+
+Met `28-CA-PhishResistant` nog actief is de aanval van voren af aan herhaald: nieuwe lure, InPrivate-venster op de victim, aanmelden met het wachtwoord.
+
+1. Het wachtwoordscherm verscheen nog steeds, op het domein van de proxy. Conditional Access wordt pas beoordeeld na de eerste aanmeldstap.
+2. Na het wachtwoord stuurde Microsoft de browser naar de certificaatstap. Via de proxy werd dat `certauth.login.mfa4.duckdns.org`, een host die de phishlet niet afhandelt: de browser toonde "Niet beveiligd" en `404 page not found`.
+3. Evilginx registreerde sessie 21 met gebruikersnaam en wachtwoord. De pagina's `/kmsi` en `/landingv2`, die bij de geslaagde aanval volgden, ontbraken: de aanmelding is niet voltooid.
+
+![De certificaatstap via de proxy eindigt op 404 page not found]({{ '/assets/img/pb20-11-certauth-404.png' | relative_url }})
+
+*Figuur 20.11 — De browser wordt naar `certauth` gestuurd en loopt daar vast.*
+
+![Sessie 21 in Evilginx: gebruikersnaam en wachtwoord onderschept, aanmelding niet voltooid]({{ '/assets/img/pb20-12-sessie-21.png' | relative_url }})
+
+*Figuur 20.12 — Sessie 21 bevat de gebruikersnaam en het wachtwoord, maar de console toont na `/common/login` geen `/kmsi` of `/landingv2`. Het wachtwoord is afgedekt.*
+
+**Bevinding.** De aanval is deels geslaagd.
+
+| Doel van de aanvaller | Resultaat met de policy aan |
+|---|---|
+| Gebruikersnaam en wachtwoord buitmaken | **Geslaagd** |
+| Het account overnemen met een bruikbare sessie | **Mislukt** |
+
+De policy beschermt de sessie, niet het wachtwoord. De phishing zelf lukte: het slachtoffer tikte het wachtwoord in op de pagina van de proxy en de aanvaller heeft het. Zonder phishing-resistente methode geeft Entra daarna geen sessie uit. Het wachtwoord blijft wel geldig en is bruikbaar overal waar de policy niet geldt: bij hergebruik op een andere dienst, voor een uitgesloten applicatie of gebruiker, of wanneer de policy uitstaat, zoals in de eerste uitvoering van deze test. Conditional Access neemt dat risico niet weg; dat doet alleen een account zonder wachtwoord. Het breekpunt is hetzelfde als bij de CBA-test van Pad A ([PB-21]({{ '/playbooks/pb-21-aitm-evilginx/' | relative_url }})).
+
+**Valkuil: `certauth` ging via publieke DNS.** Het hosts-bestand van de victim bevat alleen `login.` en `www.mfa4.duckdns.org`. De naam `certauth.login.mfa4.duckdns.org` is daardoor via het internet opgezocht en verwees naar een publiek adres buiten het lab, niet naar de Kali-VM. Het verzoek bevatte geen wachtwoord, maar het verliet wel het labnetwerk. Voeg voor een volgende test ook deze host toe aan het hosts-bestand.
+
+**Poging tot overname.** Met wat sessie 21 opleverde is vanaf een ander toestel geprobeerd het account te openen, rechtstreeks bij Microsoft en niet via de proxy. Microsoft herkende het account `28_tu_whbf@aplab.be` en vroeg via `certauth.login.microsoftonline.com` om een certificaat. De browser bood alleen de certificaten van het toestel van de aanvaller aan; geen daarvan hoort bij het slachtoffer. Na annuleren eindigde de poging op "We couldn't sign you in with a certificate".
+
+![De poging tot overname eindigt op de melding dat aanmelden met een certificaat niet lukte]({{ '/assets/img/pb20-13-overname-mislukt.webp' | relative_url }})
+
+*Figuur 20.13 — Zonder certificaat van het slachtoffer komt de aanvaller niet binnen, ook met het buitgemaakte wachtwoord.*
+
 {: .todo }
-> Nog uit te voeren: een nieuwe aanval via de proxy met de policy aan (nieuwe lure, aanmelden met het wachtwoord), om te tonen dat ook een verse aanmelding geen bruikbare sessie meer oplevert. Niet gemeten: hoe snel de policy op de lopende sessie ingreep. Tussen het aanzetten en de verversing zat ongeveer tien minuten, en in die tijd is de sessie niet gecontroleerd.
+> Nog te noteren: of deze poging liep via de cookies van sessie 21 of via rechtstreeks aanmelden met het buitgemaakte wachtwoord, en bij de cookies welke StorageAce kon zetten. Niet gemeten: hoe snel de policy op de lopende sessie ingreep; tussen het aanzetten en de verversing zat ongeveer tien minuten, en in die tijd is de sessie niet gecontroleerd.
 
 ## Test 3 — Het PRT-cookie op een ander toestel
 
@@ -214,7 +247,7 @@ De victim heeft een vTPM, geen hardware-TPM. Wie de VM-bestanden en het encrypti
 | # | Test | Datum | Policies | Resultaat | Bewijs |
 |---|---|---|---|---|---|
 | 1 | AiTM-proxy tegen WHFB | 10/12/2026 | Geen | **Mislukt**: afgebroken met AADSTS135004 op `login.microsoft.com/common/fido/get`; geen bruikbare sessie | Figuren 20.1 tot 20.3 |
-| 2 | Terugval op het wachtwoord | 10/12/2026 | Geen | **Geslaagd** zonder policy: wachtwoord volstond, geen MFA gevraagd; cookie-replay opende Microsoft 365. Met `28-CA-PhishResistant`: de gestolen sessie werd **geblokkeerd**; een nieuwe aanval met de policy aan is nog niet getest | Figuren 20.4 tot 20.10 |
+| 2 | Terugval op het wachtwoord | 10/12/2026 | Geen | **Geslaagd** zonder policy: wachtwoord volstond, geen MFA gevraagd; cookie-replay opende Microsoft 365. Met `28-CA-PhishResistant`: de gestolen sessie werd **geblokkeerd**; bij een nieuwe aanval werd het wachtwoord **onderschept**, maar strandde de overname op `certauth` | Figuren 20.4 tot 20.13 |
 | 3 | PRT-cookie op een ander toestel | | | | |
 | 4 | Eigen Hello-sleutel registreren | | | | |
 | 5 | PIN resetten | | | | |
