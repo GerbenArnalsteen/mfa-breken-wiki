@@ -12,7 +12,7 @@ parent: "Playbooks"
 | **Doel** | Nagaan langs welke wegen een account met Windows Hello for Business toch over te nemen is, naast de vergelijking van PIN en wachtwoord |
 | **Tooling** | Evilginx 3.3.0, roadtx, AADInternals, de browser |
 | **Waar** | Victim-VM (Entra-joined, vTPM, `28_tu_whbf`), Attacker Linux, Attacker Windows |
-| **Status** | Test 1 en 2 uitgevoerd (10/12/2026); de tegenproef van test 2 en test 3 tot 5 nog niet |
+| **Status** | Test 1 en 2 uitgevoerd (10/12/2026); bij test 2 is de gestolen sessie met de policy geblokkeerd, een nieuwe aanval met de policy aan en test 3 tot 5 nog niet |
 
 De onderzoeksvraag (PIN van 4 cijfers tegenover wachtwoord van 12 tekens) is geen aanval op WHFB. Dit playbook bundelt de aanvallen die WHFB zelf of het account eromheen op de proef stellen.
 
@@ -31,7 +31,7 @@ De onderzoeksvraag (PIN van 4 cijfers tegenover wachtwoord van 12 tekens) is gee
 | # | Test | Vraag | Verwachting | Nodig |
 |---|---|---|---|---|
 | 1 | AiTM-proxy tegen het WHFB-account (**uitgevoerd**, zie hieronder) | Krijgt de proxy een bruikbare sessie als de gebruiker Windows Hello kiest? | Mislukt, zoals bij de passkey | Proxy van Pad A, victim |
-| 2 | Terugval op het wachtwoord (**uitgevoerd** zonder policy, zie hieronder) | Is het account te kapen door WHFB links te laten liggen? | Slaagt zolang het wachtwoord een geldige methode is | Proxy van Pad A, victim |
+| 2 | Terugval op het wachtwoord (**uitgevoerd**, zie hieronder) | Is het account te kapen door WHFB links te laten liggen? | Slaagt zolang het wachtwoord een geldige methode is | Proxy van Pad A, victim |
 | 3 | Het PRT-cookie op een ander toestel | Werkt het cookie uit BrowserCore ook buiten de victim? | Onbekend; Token Protection zou het moeten blokkeren voor de beschermde resources | Victim, Attacker Windows |
 | 4 | Een eigen Hello-sleutel registreren | Kan een aanvaller met een buitgemaakt token een WHFB-sleutel op naam van het slachtoffer toevoegen? | Slaagt als het token een verse MFA-claim draagt | Attacker Windows, roadtx |
 | 5 | De PIN resetten | Wat vraagt Windows bij "Ik ben mijn pincode vergeten"? | De PIN is zo sterk als de methoden die de reset toelaat | Victim |
@@ -125,7 +125,32 @@ Dezelfde opstelling als test 1, met een nieuwe lure. Op `28_tu_whbf` stond geen 
 **Bevinding.** De aanval is geslaagd. WHFB is niet gebroken en is ook niet aangevallen: het wachtwoord was nog een geldige methode en volstond op zichzelf. Omdat Microsoft geen tweede factor vroeg, is dit geen omzeiling van MFA maar wachtwoordphishing tegen een account dat zonder MFA bereikbaar is; de proxy levert de aanvaller daarbij meteen een bruikbare sessie. Een account met WHFB is zonder policy dus zo sterk als zijn wachtwoord, wat aansluit bij de waarneming in [PB-09]({{ '/playbooks/pb-09-smart-lockout/' | relative_url }}) dat het wachtwoord bleef werken terwijl de PIN vergrendeld was.
 
 {: .todo }
-> Nog uit te voeren: stap 4, dezelfde aanval met een Conditional Access-policy op `28_tu_whbf` die phishing-resistente MFA afdwingt. Nog aan te vullen: het sign-in log van de aanmelding en van de replay, en een schermopname.
+> Nog aan te vullen: het sign-in log van de aanmelding en van de eerste replay, en een schermopname.
+
+### Tegenproef: de gestolen sessie na het aanzetten van de policy (10/12/2026) — Getest
+
+Na de geslaagde replay is de policy `28-CA-PhishResistant` aangemaakt: alleen op `28_tu_whbf`, voor alle resources, met Grant: Require authentication strength "Phishing-resistant MFA". Ongeveer tien minuten na het aanzetten is het incognitovenster met de gestolen sessie ververst; het precieze tijdstip is niet genoteerd.
+
+1. Microsoft toonde "Verify your identity: your organization requires additional sign in methods to access this resource", met als enige keuze "Use a certificate or smart card".
+2. Zonder certificaat van het slachtoffer eindigde die stap op "We couldn't sign you in with a certificate".
+3. Het sign-in log toont de policy `28-CA-PhishResistant` met resultaat Failure: gebruiker en resource (OfficeHome) kwamen overeen, Grant Controls stond op "Not satisfied".
+
+![Microsoft vraagt een certificaat of smartcard voor de gestolen sessie]({{ '/assets/img/pb20-08-verify-identity.png' | relative_url }})
+
+*Figuur 20.8 — De gestolen sessie volstaat niet meer; de enige aangeboden methode is een certificaat of smartcard.*
+
+![De aanmelding met een certificaat mislukt]({{ '/assets/img/pb20-09-certificaat-mislukt.webp' | relative_url }})
+
+*Figuur 20.9 — Zonder certificaat van het slachtoffer loopt de aanmelding vast.*
+
+![Sign-in log: de policy 28-CA-PhishResistant met resultaat Failure]({{ '/assets/img/pb20-10-ca-policy-failure.png' | relative_url }})
+
+*Figuur 20.10 — De policy is toegepast en de grant control is niet voldaan. Het IP-adres en de locatie zijn afgedekt.*
+
+**Bevinding.** De policy houdt ook een sessie tegen die al gestolen was. De sessiecookie steunde op een aanmelding met alleen een wachtwoord en voldoet dus niet aan de vereiste authentication strength; Entra vraagt dan een phishing-resistente methode. In de browser van de aanvaller is geen Windows Hello of passkey van het slachtoffer beschikbaar, en het certificaat heeft de aanvaller niet. Dat Microsoft hier alleen het certificaat aanbood, verklaren we uit de CBA-configuratie van de tenant; dat is niet apart nagegaan.
+
+{: .todo }
+> Nog uit te voeren: een nieuwe aanval via de proxy met de policy aan (nieuwe lure, aanmelden met het wachtwoord), om te tonen dat ook een verse aanmelding geen bruikbare sessie meer oplevert. Niet gemeten: hoe snel de policy op de lopende sessie ingreep. Tussen het aanzetten en de verversing zat ongeveer tien minuten, en in die tijd is de sessie niet gecontroleerd.
 
 ## Test 3 — Het PRT-cookie op een ander toestel
 
@@ -189,7 +214,7 @@ De victim heeft een vTPM, geen hardware-TPM. Wie de VM-bestanden en het encrypti
 | # | Test | Datum | Policies | Resultaat | Bewijs |
 |---|---|---|---|---|---|
 | 1 | AiTM-proxy tegen WHFB | 10/12/2026 | Geen | **Mislukt**: afgebroken met AADSTS135004 op `login.microsoft.com/common/fido/get`; geen bruikbare sessie | Figuren 20.1 tot 20.3 |
-| 2 | Terugval op het wachtwoord | 10/12/2026 | Geen | **Geslaagd** zonder policy: wachtwoord volstond, geen MFA gevraagd; cookie-replay opende Microsoft 365. Met policy: nog niet getest | Figuren 20.4 tot 20.7 |
+| 2 | Terugval op het wachtwoord | 10/12/2026 | Geen | **Geslaagd** zonder policy: wachtwoord volstond, geen MFA gevraagd; cookie-replay opende Microsoft 365. Met `28-CA-PhishResistant`: de gestolen sessie werd **geblokkeerd**; een nieuwe aanval met de policy aan is nog niet getest | Figuren 20.4 tot 20.10 |
 | 3 | PRT-cookie op een ander toestel | | | | |
 | 4 | Eigen Hello-sleutel registreren | | | | |
 | 5 | PIN resetten | | | | |
